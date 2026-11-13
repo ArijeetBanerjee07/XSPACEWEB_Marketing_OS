@@ -9,6 +9,7 @@ import type {
   ContactSubscriptionStatus,
 } from "@/lib/types/contacts";
 import { verificationService } from "./verification";
+import { listsSegmentsService } from "./lists-segments";
 
 export class ContactsService {
   /**
@@ -40,7 +41,7 @@ export class ContactsService {
   /**
    * Builds where clause for Contacts query
    */
-  private buildWhereClause(workspaceId: string, options: ContactQueryOptions = {}): any {
+  private async buildWhereClause(workspaceId: string, options: ContactQueryOptions = {}): Promise<any> {
     const where: any = {
       workspaceId,
       isArchived: options.isArchived ?? false,
@@ -60,6 +61,19 @@ export class ContactsService {
           listId: options.listId,
         },
       };
+    }
+
+    if (options.segmentId) {
+      const segment = await prisma.segment.findFirst({
+        where: { id: options.segmentId, workspaceId },
+      });
+      if (segment && segment.conditions) {
+        const segWhere = (listsSegmentsService as any).buildPrismaWhereFromGroup(
+          workspaceId,
+          segment.conditions as any
+        );
+        where.AND = [segWhere];
+      }
     }
 
     if (options.tag) {
@@ -94,7 +108,7 @@ export class ContactsService {
     const limit = Math.min(100, Math.max(5, options.limit || 25));
     const skip = (page - 1) * limit;
 
-    const where = this.buildWhereClause(workspaceId, options);
+    const where = await this.buildWhereClause(workspaceId, options);
 
     const sortBy = options.sortBy || "createdAt";
     const sortOrder = options.sortOrder || "desc";
@@ -666,7 +680,7 @@ export class ContactsService {
   ) {
     if (!workspaceId) throw new Error("Workspace ID is required");
 
-    const where = this.buildWhereClause(workspaceId, options);
+    const where = await this.buildWhereClause(workspaceId, options);
     const contacts = await prisma.contact.findMany({
       where,
       include: {

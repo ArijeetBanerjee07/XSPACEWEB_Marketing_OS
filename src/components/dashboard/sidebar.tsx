@@ -31,6 +31,8 @@ import {
   LogOut,
   Building2,
   X,
+  Calendar,
+  PenSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +52,8 @@ interface SidebarProps {
 export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [emailMarketingOpen, setEmailMarketingOpen] = useState(true);
+  const [emailMarketingOpen, setEmailMarketingOpen] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
 
   const isEmailVerification = pathname.startsWith("/dashboard/email-verification");
   const isTemplates = pathname.startsWith("/dashboard/email-marketing/templates");
@@ -58,6 +61,12 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
   const isOverview = pathname === "/dashboard/email-marketing/overview" || pathname === "/dashboard/email-marketing";
   const isDeliverability = pathname.startsWith("/dashboard/email-marketing/deliverability");
   const isInbox = pathname.startsWith("/dashboard/email-marketing/inbox");
+
+  const isSocial = pathname.startsWith("/dashboard/social");
+  const isSocialPosts = pathname === "/dashboard/social/posts" || pathname === "/dashboard/social";
+  const isSocialComposer = pathname.startsWith("/dashboard/social/composer");
+  const isSocialCalendar = pathname.startsWith("/dashboard/social/calendar");
+  const isSocialAccounts = pathname.startsWith("/dashboard/social/accounts");
 
   const handleLogout = async () => {
     try {
@@ -257,8 +266,111 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             )}
           </div>
 
-          <DisabledItem icon={MessageSquare} label="WhatsApp Marketing" />
-          <DisabledItem icon={Share2} label="Social Media" />
+          {/* WhatsApp Marketing - ACTIVE FEATURE */}
+          <Link
+            href="/dashboard/whatsapp"
+            onClick={onClose}
+            className={cn(
+              "flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors",
+              pathname.startsWith("/dashboard/whatsapp")
+                ? "text-blue-300 bg-blue-950/40 border border-blue-900/40"
+                : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <MessageSquare className="h-4 w-4 text-blue-400" />
+              <span>WhatsApp Marketing</span>
+            </div>
+            <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/30">
+              Live
+            </span>
+          </Link>
+          {/* Social Publishing Parent with Sub-items - ACTIVE FEATURE */}
+          <div className="space-y-0.5">
+            <button
+              onClick={() => setSocialOpen(!socialOpen)}
+              className={cn(
+                "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors",
+                isSocial
+                  ? "text-blue-300 bg-blue-950/40 border border-blue-900/40"
+                  : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+              )}
+            >
+              <div className="flex items-center gap-2.5">
+                <Share2 className="h-4 w-4 text-sky-400" />
+                <span>Social Publishing</span>
+              </div>
+              {socialOpen ? (
+                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              ) : (
+                <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+              )}
+            </button>
+
+            {socialOpen && (
+              <div className="pl-6 pr-1 pt-1 space-y-0.5 border-l border-slate-800 ml-4">
+                {/* Posts & Overview */}
+                <Link
+                  href="/dashboard/social/posts"
+                  onClick={onClose}
+                  className={cn(
+                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
+                    isSocialPosts
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+                  )}
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  <span>Posts & Approvals</span>
+                </Link>
+
+                {/* Post Composer */}
+                <Link
+                  href="/dashboard/social/composer"
+                  onClick={onClose}
+                  className={cn(
+                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
+                    isSocialComposer
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+                  )}
+                >
+                  <PenSquare className="h-3.5 w-3.5" />
+                  <span>Post Composer</span>
+                </Link>
+
+                {/* Content Calendar */}
+                <Link
+                  href="/dashboard/social/calendar"
+                  onClick={onClose}
+                  className={cn(
+                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
+                    isSocialCalendar
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+                  )}
+                >
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>Content Calendar</span>
+                </Link>
+
+                {/* Connected Accounts */}
+                <Link
+                  href="/dashboard/social/accounts"
+                  onClick={onClose}
+                  className={cn(
+                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
+                    isSocialAccounts
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+                  )}
+                >
+                  <Radio className="h-3.5 w-3.5" />
+                  <span>Connected Accounts</span>
+                </Link>
+              </div>
+            )}
+          </div>
           <DisabledItem icon={Smartphone} label="SMS & RCS" />
           <DisabledItem icon={PhoneCall} label="Voice Campaigns" />
         </div>

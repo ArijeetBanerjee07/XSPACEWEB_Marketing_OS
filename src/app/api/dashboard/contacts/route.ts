@@ -32,6 +32,7 @@ export async function GET(req: NextRequest) {
     const suppressionStatus = (searchParams.get("suppressionStatus") as any) || undefined;
     const subscriptionStatus = (searchParams.get("subscriptionStatus") as any) || undefined;
     const listId = searchParams.get("listId") || undefined;
+    const segmentId = searchParams.get("segmentId") || undefined;
     const tag = searchParams.get("tag") || undefined;
     const sortBy = (searchParams.get("sortBy") as any) || "createdAt";
     const sortOrder = (searchParams.get("sortOrder") as any) || "desc";
@@ -44,6 +45,7 @@ export async function GET(req: NextRequest) {
       suppressionStatus,
       subscriptionStatus,
       listId,
+      segmentId,
       tag,
       sortBy,
       sortOrder,

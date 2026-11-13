@@ -429,16 +429,18 @@ export function BulkImportContactsModal({
                     </select>
                   </div>
 
-                  {/* Add to List */}
+                  {/* Add to Segment / Playlist */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1">Add to List (Optional)</label>
+                    <label className="block text-xs font-medium text-slate-300 mb-1">
+                      Assign to Audience Segment / Playlist (Optional)
+                    </label>
                     <select
                       value={selectedListId}
                       onChange={(e) => setSelectedListId(e.target.value)}
                       className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                     >
-                      <option value="">-- Do not add to list --</option>
-                      <option value="new">+ Create a new list</option>
+                      <option value="">-- Default: All Contacts (No specific segment) --</option>
+                      <option value="new">+ Create a new segment / playlist</option>
                       {lists.map((l) => (
                         <option key={l.id} value={l.id}>
                           {l.name} ({l.contactCount} contacts)
@@ -450,12 +452,12 @@ export function BulkImportContactsModal({
 
                 {selectedListId === "new" && (
                   <div className="animate-in fade-in duration-150">
-                    <label className="block text-xs font-medium text-indigo-400 mb-1">New List Name</label>
+                    <label className="block text-xs font-medium text-indigo-400 mb-1">New Segment / Playlist Name</label>
                     <input
                       type="text"
                       value={newListName}
                       onChange={(e) => setNewListName(e.target.value)}
-                      placeholder="e.g. Q4 Inbound Leads"
+                      placeholder="e.g. Product Alpha Users, Q4 Inbound Leads"
                       className="w-full px-3 py-2 bg-slate-950 border border-indigo-500/50 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                     />
                   </div>

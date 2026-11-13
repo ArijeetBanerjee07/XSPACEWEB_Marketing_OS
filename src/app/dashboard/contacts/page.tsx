@@ -33,6 +33,8 @@ import {
   Phone,
   User,
   Sparkles,
+  FolderPlus,
+  Plus,
 } from "lucide-react";
 
 import { ContactsFilterBar } from "./components/ContactsFilterBar";
@@ -41,11 +43,13 @@ import { EditContactModal } from "./components/EditContactModal";
 import { BulkImportContactsModal } from "./components/BulkImportContactsModal";
 import { AddToListModal } from "./components/AddToListModal";
 import { SuppressContactModal } from "./components/SuppressContactModal";
+import { CreateSegmentModal } from "./components/CreateSegmentModal";
 
 import type {
   ContactItem,
   ContactStats,
   ContactListSummary,
+  SegmentSummary,
   ContactVerificationStatus,
   ContactSubscriptionStatus,
 } from "@/lib/types/contacts";
@@ -63,6 +67,7 @@ export default function ContactsPage() {
     subscribedCount: 0,
   });
   const [lists, setLists] = useState<ContactListSummary[]>([]);
+  const [segments, setSegments] = useState<SegmentSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -75,6 +80,7 @@ export default function ContactsPage() {
   const [suppressionStatus, setSuppressionStatus] = useState<"SUPPRESSED" | "UNSUPPRESSED" | "ALL">("ALL");
   const [subscriptionStatus, setSubscriptionStatus] = useState<ContactSubscriptionStatus | "ALL">("ALL");
   const [listId, setListId] = useState<string>("");
+  const [segmentId, setSegmentId] = useState<string>("");
 
   // Selection state
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -83,6 +89,7 @@ export default function ContactsPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showAddToListModal, setShowAddToListModal] = useState(false);
+  const [showCreateSegmentModal, setShowCreateSegmentModal] = useState(false);
   const [editingContact, setEditingContact] = useState<ContactItem | null>(null);
   const [suppressingContact, setSuppressingContact] = useState<ContactItem | null>(null);
   const [deleteCandidate, setDeleteCandidate] = useState<ContactItem | null>(null);
@@ -98,6 +105,19 @@ export default function ContactsPage() {
       }
     } catch (e) {
       console.error("Failed to fetch lists", e);
+    }
+  };
+
+  // Fetch Dynamic Segments
+  const fetchSegments = async () => {
+    try {
+      const res = await fetch("/api/dashboard/segments");
+      const data = await res.json();
+      if (res.ok && data.segments) {
+        setSegments(data.segments);
+      }
+    } catch (e) {
+      console.error("Failed to fetch segments", e);
     }
   };
 
@@ -134,6 +154,9 @@ export default function ContactsPage() {
       if (listId) {
         params.set("listId", listId);
       }
+      if (segmentId) {
+        params.set("segmentId", segmentId);
+      }
 
       const res = await fetch(`/api/dashboard/contacts?${params.toString()}`);
       const data = await res.json();
@@ -147,10 +170,11 @@ export default function ContactsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, search, verificationStatus, suppressionStatus, subscriptionStatus, listId]);
+  }, [page, limit, search, verificationStatus, suppressionStatus, subscriptionStatus, listId, segmentId]);
 
   useEffect(() => {
     fetchLists();
+    fetchSegments();
     fetchStats();
   }, []);
 
@@ -286,6 +310,13 @@ export default function ContactsPage() {
             <span>Import Contacts</span>
           </button>
           <button
+            onClick={() => setShowCreateSegmentModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 shadow-xs transition-colors cursor-pointer"
+          >
+            <FolderPlus className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Create Segment</span>
+          </button>
+          <button
             onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
           >
@@ -293,6 +324,151 @@ export default function ContactsPage() {
             <span>Add Contact</span>
           </button>
         </div>
+      </div>
+
+      {/* YouTube Playlist-Style Segment Selector Ribbon */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+              <Layers className="w-3 h-3" />
+            </div>
+            <span className="text-xs font-bold text-slate-800 tracking-tight">
+              Audience Segments & Playlists
+            </span>
+            <span className="text-[11px] text-slate-400 font-normal">
+              ({lists.length + segments.length} total)
+            </span>
+          </div>
+          <button
+            onClick={() => setShowCreateSegmentModal(true)}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+          >
+            <Plus className="w-3 h-3" />
+            <span>New Segment</span>
+          </button>
+        </div>
+
+        {/* Scrollable Playlist Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+          {/* Default / All Contacts Pill */}
+          <button
+            onClick={() => {
+              setListId("");
+              setSegmentId("");
+              setPage(1);
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+              !listId && !segmentId
+                ? "bg-slate-900 text-white shadow-xs"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+            }`}
+          >
+            <span>All Contacts</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                !listId && !segmentId ? "bg-slate-800 text-slate-200" : "bg-slate-200 text-slate-600"
+              }`}
+            >
+              {stats.totalContacts || totalCount}
+            </span>
+          </button>
+
+          {/* Standard Playlists / Lists */}
+          {lists.map((l) => {
+            const isSelected = listId === l.id;
+            return (
+              <button
+                key={l.id}
+                onClick={() => {
+                  setListId(isSelected ? "" : l.id);
+                  setSegmentId("");
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  isSelected
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 border border-transparent hover:border-blue-200"
+                }`}
+              >
+                <span className="truncate max-w-[150px]">{l.name}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    isSelected ? "bg-blue-700 text-white" : "bg-slate-200 text-slate-600"
+                  }`}
+                >
+                  {l.contactCount}
+                </span>
+              </button>
+            );
+          })}
+
+          {/* Dynamic Segments */}
+          {segments.map((s) => {
+            const isSelected = segmentId === s.id;
+            return (
+              <button
+                key={s.id}
+                onClick={() => {
+                  setSegmentId(isSelected ? "" : s.id);
+                  setListId("");
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  isSelected
+                    ? "bg-indigo-600 text-white shadow-xs"
+                    : "bg-indigo-50/60 text-indigo-700 hover:bg-indigo-100/70 border border-indigo-100 hover:border-indigo-300"
+                }`}
+              >
+                <Sparkles className="w-3 h-3 text-indigo-500 shrink-0" />
+                <span className="truncate max-w-[150px]">{s.name}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    isSelected ? "bg-indigo-700 text-white" : "bg-indigo-100 text-indigo-800"
+                  }`}
+                >
+                  {s.matchingCount ?? 0}
+                </span>
+              </button>
+            );
+          })}
+
+          {/* Quick Create Button */}
+          <button
+            onClick={() => setShowCreateSegmentModal(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 border border-dashed border-slate-300 hover:border-blue-300 transition-colors shrink-0 cursor-pointer"
+          >
+            <Plus className="w-3 h-3" />
+            <span>Create Segment</span>
+          </button>
+        </div>
+
+        {/* Active Segment Info Banner */}
+        {(listId || segmentId) && (
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 animate-in fade-in duration-150">
+            <div className="flex items-center gap-2">
+              <span className="text-slate-400">Filtered Segment:</span>
+              <span className="font-bold text-slate-900">
+                {listId
+                  ? lists.find((l) => l.id === listId)?.name || "Selected List"
+                  : segments.find((s) => s.id === segmentId)?.name || "Selected Dynamic Segment"}
+              </span>
+              <span className="text-[11px] text-slate-400">
+                ({totalCount} contact{totalCount !== 1 ? "s" : ""} matching)
+              </span>
+            </div>
+            <button
+              onClick={() => {
+                setListId("");
+                setSegmentId("");
+                setPage(1);
+              }}
+              className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+            >
+              Reset to All Contacts
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Filter and Search Bar */}
@@ -320,15 +496,24 @@ export default function ContactsPage() {
         listId={listId}
         onListIdChange={(v) => {
           setListId(v);
+          setSegmentId("");
           setPage(1);
         }}
         lists={lists}
+        segmentId={segmentId}
+        onSegmentIdChange={(v) => {
+          setSegmentId(v);
+          setListId("");
+          setPage(1);
+        }}
+        segments={segments}
         onReset={() => {
           setSearch("");
           setVerificationStatus("ALL");
           setSuppressionStatus("ALL");
           setSubscriptionStatus("ALL");
           setListId("");
+          setSegmentId("");
           setPage(1);
         }}
         hasActiveFilters={Boolean(
@@ -336,7 +521,8 @@ export default function ContactsPage() {
           verificationStatus !== "ALL" ||
           suppressionStatus !== "ALL" ||
           subscriptionStatus !== "ALL" ||
-          listId
+          listId ||
+          segmentId
         )}
       />
 
@@ -784,6 +970,23 @@ export default function ContactsPage() {
           fetchContacts();
           fetchStats();
           fetchLists();
+        }}
+      />
+
+      {/* Create Segment Modal */}
+      <CreateSegmentModal
+        isOpen={showCreateSegmentModal}
+        onClose={() => setShowCreateSegmentModal(false)}
+        onSuccess={(createdId) => {
+          fetchLists();
+          fetchSegments();
+          fetchContacts();
+          fetchStats();
+          if (createdId) {
+            setListId(createdId);
+            setSegmentId("");
+            setPage(1);
+          }
         }}
       />
 

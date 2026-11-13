@@ -21,6 +21,8 @@ export function AddContactModal({ isOpen, onClose, lists, onSuccess }: AddContac
   const [tagInput, setTagInput] = useState("");
   const [subscriptionStatus, setSubscriptionStatus] = useState("PENDING");
   const [selectedListIds, setSelectedListIds] = useState<string[]>([]);
+  const [showNewSegmentInput, setShowNewSegmentInput] = useState(false);
+  const [newSegmentName, setNewSegmentName] = useState("");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +40,21 @@ export function AddContactModal({ isOpen, onClose, lists, onSuccess }: AddContac
       .filter(Boolean);
 
     try {
+      let finalTargetListIds = [...selectedListIds];
+
+      // If user typed a new segment name inline
+      if (showNewSegmentInput && newSegmentName.trim()) {
+        const createRes = await fetch("/api/dashboard/lists", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: newSegmentName.trim() }),
+        });
+        const createData = await createRes.json();
+        if (createRes.ok && createData.list?.id) {
+          finalTargetListIds.push(createData.list.id);
+        }
+      }
+
       const res = await fetch("/api/dashboard/contacts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -51,7 +68,7 @@ export function AddContactModal({ isOpen, onClose, lists, onSuccess }: AddContac
           tags,
           subscriptionStatus,
           notes: notes || undefined,
-          listIds: selectedListIds,
+          listIds: Array.from(new Set(finalTargetListIds)),
         }),
       });
 
@@ -72,6 +89,8 @@ export function AddContactModal({ isOpen, onClose, lists, onSuccess }: AddContac
       setTagInput("");
       setNotes("");
       setSelectedListIds([]);
+      setNewSegmentName("");
+      setShowNewSegmentInput(false);
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred");
     } finally {
@@ -207,24 +226,79 @@ export function AddContactModal({ isOpen, onClose, lists, onSuccess }: AddContac
             />
           </div>
 
-          {lists.length > 0 && (
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700">Assign to Lists</label>
-              <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 max-h-28 overflow-y-auto space-y-1.5">
-                {lists.map((l) => (
-                  <label key={l.id} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700">
+                Audience Segment / Playlist (Optional)
+              </label>
+              <span className="text-[10px] text-slate-400">
+                {selectedListIds.length === 0 && !newSegmentName.trim()
+                  ? "Default: All Contacts"
+                  : `${selectedListIds.length + (newSegmentName.trim() ? 1 : 0)} selected`}
+              </span>
+            </div>
+
+            <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+              {lists.length > 0 ? (
+                <div className="max-h-28 overflow-y-auto space-y-1.5 divide-y divide-slate-100/80">
+                  {lists.map((l) => (
+                    <label key={l.id} className="flex items-center justify-between text-xs text-slate-700 cursor-pointer pt-1 first:pt-0">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={selectedListIds.includes(l.id)}
+                          onChange={() => toggleListSelection(l.id)}
+                          className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 accent-blue-600"
+                        />
+                        <span className="font-medium text-slate-800">{l.name}</span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 font-mono">{l.contactCount} contacts</span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-slate-500">
+                  No segments created yet. Contacts will be in the workspace Default audience.
+                </p>
+              )}
+
+              {/* Inline Quick Create Segment */}
+              <div className="pt-2 border-t border-slate-200/80">
+                {!showNewSegmentInput ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowNewSegmentInput(true)}
+                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                  >
+                    + Quick Create New Segment / Playlist
+                  </button>
+                ) : (
+                  <div className="space-y-1.5 animate-in fade-in duration-150">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-indigo-700">New Segment Name</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowNewSegmentInput(false);
+                          setNewSegmentName("");
+                        }}
+                        className="text-[10px] text-slate-400 hover:text-slate-600"
+                      >
+                        Cancel
+                      </button>
+                    </div>
                     <input
-                      type="checkbox"
-                      checked={selectedListIds.includes(l.id)}
-                      onChange={() => toggleListSelection(l.id)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 accent-blue-600"
+                      type="text"
+                      value={newSegmentName}
+                      onChange={(e) => setNewSegmentName(e.target.value)}
+                      placeholder="e.g. Product B Beta Users, Q4 Attendees"
+                      className="w-full px-3 py-1.5 bg-white border border-indigo-300 rounded-lg text-xs text-slate-900 focus:outline-hidden focus:border-indigo-500 font-medium"
                     />
-                    <span>{l.name}</span>
-                  </label>
-                ))}
+                  </div>
+                )}
               </div>
             </div>
-          )}
+          </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-700">Internal Notes</label>

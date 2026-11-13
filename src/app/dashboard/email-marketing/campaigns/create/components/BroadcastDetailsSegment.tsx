@@ -14,6 +14,8 @@ import {
   Check,
   User,
   Filter,
+  Layers,
+  FolderPlus,
 } from "lucide-react";
 import type { AudienceConfig, AudienceBreakdown } from "@/lib/types/campaigns";
 
@@ -63,27 +65,122 @@ export function BroadcastDetailsSegment({
   const [searchContact, setSearchContact] = useState("");
   const [contactsList, setContactsList] = useState<ContactItem[]>([]);
   const [loadingContacts, setLoadingContacts] = useState(false);
+  const [lists, setLists] = useState<any[]>([]);
+  const [segments, setSegments] = useState<any[]>([]);
 
-  // Load all workspace contacts directly for immediate rich display
+  // Fetch lists and segments for audience targeting
   useEffect(() => {
-    async function fetchWorkspaceContacts() {
+    async function fetchListsAndSegments() {
       try {
-        setLoadingContacts(true);
-        const res = await fetch("/api/dashboard/contacts?limit=100");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.contacts && Array.isArray(json.contacts)) {
-            setContactsList(json.contacts);
-          }
+        const [listsRes, segmentsRes] = await Promise.all([
+          fetch("/api/dashboard/lists"),
+          fetch("/api/dashboard/segments"),
+        ]);
+        if (listsRes.ok) {
+          const lJson = await listsRes.json();
+          if (lJson.lists) setLists(lJson.lists);
+        }
+        if (segmentsRes.ok) {
+          const sJson = await segmentsRes.json();
+          if (sJson.segments) setSegments(sJson.segments);
         }
       } catch (err) {
-        console.warn("Could not load contacts preview:", err);
-      } finally {
-        setLoadingContacts(false);
+        console.warn("Could not load lists/segments for audience selector:", err);
       }
     }
-    fetchWorkspaceContacts();
+    fetchListsAndSegments();
   }, []);
+
+  // Determine current audience target key
+  const currentAudienceKey = useMemo(() => {
+    if (audienceConfig.listIds && audienceConfig.listIds.length > 0) {
+      return `list:${audienceConfig.listIds[0]}`;
+    }
+    if (audienceConfig.segmentIds && audienceConfig.segmentIds.length > 0) {
+      return `seg:${audienceConfig.segmentIds[0]}`;
+    }
+    return "all";
+  }, [audienceConfig.listIds, audienceConfig.segmentIds]);
+
+  const currentAudienceName = useMemo(() => {
+    if (currentAudienceKey.startsWith("list:")) {
+      const id = currentAudienceKey.replace("list:", "");
+      const found = lists.find((l) => l.id === id);
+      return found ? found.name : "Targeted List";
+    }
+    if (currentAudienceKey.startsWith("seg:")) {
+      const id = currentAudienceKey.replace("seg:", "");
+      const found = segments.find((s) => s.id === id);
+      return found ? found.name : "Dynamic Segment";
+    }
+    return "All Workspace Contacts";
+  }, [currentAudienceKey, lists, segments]);
+
+  // Load contacts based on selected audience mode
+  const fetchTargetContacts = async (modeKey: string) => {
+    try {
+      setLoadingContacts(true);
+      let url = "/api/dashboard/contacts?limit=100";
+      if (modeKey.startsWith("list:")) {
+        const listId = modeKey.replace("list:", "");
+        url = `/api/dashboard/contacts?listId=${listId}&limit=100`;
+      } else if (modeKey.startsWith("seg:")) {
+        const segId = modeKey.replace("seg:", "");
+        url = `/api/dashboard/contacts?segmentId=${segId}&limit=100`;
+      }
+      const res = await fetch(url);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.contacts && Array.isArray(json.contacts)) {
+          setContactsList(json.contacts);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load contacts preview:", err);
+    } finally {
+      setLoadingContacts(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTargetContacts(currentAudienceKey);
+  }, [currentAudienceKey]);
+
+  const handleSelectAudience = (key: string) => {
+    if (key === "all") {
+      onUpdate({
+        audienceConfig: {
+          ...audienceConfig,
+          allContacts: true,
+          listIds: [],
+          segmentIds: [],
+          excludedContactIds: [],
+        },
+      });
+    } else if (key.startsWith("list:")) {
+      const listId = key.replace("list:", "");
+      onUpdate({
+        audienceConfig: {
+          ...audienceConfig,
+          allContacts: false,
+          listIds: [listId],
+          segmentIds: [],
+          excludedContactIds: [],
+        },
+      });
+    } else if (key.startsWith("seg:")) {
+      const segId = key.replace("seg:", "");
+      onUpdate({
+        audienceConfig: {
+          ...audienceConfig,
+          allContacts: false,
+          listIds: [],
+          segmentIds: [segId],
+          excludedContactIds: [],
+        },
+      });
+    }
+  };
 
   // Merge with audienceBreakdown sampleEligible if contactsList is empty
   const activeContacts: ContactItem[] = useMemo(() => {
@@ -121,7 +218,6 @@ export function BroadcastDetailsSegment({
     onUpdate({
       audienceConfig: {
         ...audienceConfig,
-        allContacts: true,
         excludedContactIds: next,
       },
     });
@@ -215,16 +311,57 @@ export function BroadcastDetailsSegment({
         />
       </div>
 
-      {/* Audience Target: ALL CONTACTS WITH LIVE CONTACTS PREVIEW */}
+      {/* Audience Target: ALL CONTACTS OR SPECIFIC SEGMENTS */}
       <div className="space-y-3 pt-2 border-t border-slate-100">
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 text-blue-600" />
-            <span>Target Audience (Broadcast to All Contacts)</span>
+            <span>Target Audience</span>
           </label>
           <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded-full">
-            Default: All Subscribers
+            {currentAudienceKey === "all" ? "Default: All Subscribers" : `Segment: ${currentAudienceName}`}
           </span>
+        </div>
+
+        {/* Audience Segment / Playlist Selector */}
+        <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-2 shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+                <Layers className="h-3.5 w-3.5" />
+              </div>
+              <div>
+                <span className="text-xs font-bold text-slate-800 block">Select Audience Segment / Playlist</span>
+                <span className="text-[10px] text-slate-500">Target a specific product group, campaign audience, or entire list</span>
+              </div>
+            </div>
+
+            <select
+              value={currentAudienceKey}
+              onChange={(e) => handleSelectAudience(e.target.value)}
+              className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-hidden focus:border-blue-500 cursor-pointer max-w-full sm:max-w-xs"
+            >
+              <option value="all">🌐 All Contacts (Entire Workspace)</option>
+              {lists.length > 0 && (
+                <optgroup label="Audience Playlists / Lists">
+                  {lists.map((l) => (
+                    <option key={l.id} value={`list:${l.id}`}>
+                      📁 {l.name} ({l.contactCount} contacts)
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {segments.length > 0 && (
+                <optgroup label="Dynamic Segments">
+                  {segments.map((s) => (
+                    <option key={s.id} value={`seg:${s.id}`}>
+                      ✨ {s.name} ({s.matchingCount ?? 0} contacts)
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </div>
         </div>
 
         {/* Contacts Preview Card */}
@@ -237,7 +374,9 @@ export function BroadcastDetailsSegment({
               </span>
               <span className="text-[10px] text-slate-400">•</span>
               <span className="text-[11px] text-slate-500">
-                Broadcasting to entire workspace
+                {currentAudienceKey === "all"
+                  ? "Broadcasting to entire workspace"
+                  : `Targeted to ${currentAudienceName}`}
               </span>
             </div>
 
