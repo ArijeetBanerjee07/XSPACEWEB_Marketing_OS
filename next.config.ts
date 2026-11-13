@@ -17,7 +17,6 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
-  },
 };
 
 // Trigger Next.js dev runtime refresh for newly generated Prisma client models
