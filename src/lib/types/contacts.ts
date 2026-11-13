@@ -70,6 +70,7 @@ export interface ContactQueryOptions {
   suppressionStatus?: "SUPPRESSED" | "UNSUPPRESSED" | "ALL";
   subscriptionStatus?: ContactSubscriptionStatus | "ALL";
   listId?: string;
+  segmentId?: string;
   tag?: string;
   isArchived?: boolean;
   sortBy?: "createdAt" | "name" | "email" | "company" | "verificationStatus";

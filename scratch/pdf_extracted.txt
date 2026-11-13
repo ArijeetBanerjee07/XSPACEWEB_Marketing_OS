@@ -1,0 +1,746 @@
+=== PAGE 1 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 1
+XSPACEWEB
+MARKETING OS
+Complete Developer Specification
+Email Verification • Email Outreach •
+WhatsApp Business API • Social Publishing •
+Lead Intelligence • AI Agents • Visual
+Automation • Unified Inbox • Analytics
+Product positioning: AI-powered omnichannel marketing automation
+platform.
+Developer handoff document covering product architecture, feature inventory, sidebar, workflows, database, APIs,
+queues, AI agents, integrations, UI screens, security, pricing architecture, testing and implementation phases.
+Compliance principle: official provider APIs, consent/opt-out controls, rate limits and platform policies must be enforced in
+the product. Do not build restriction-bypass, fake-engagement or spam-evasion mechanisms.
+
+
+=== PAGE 2 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 2
+1. Product Vision
+The platform is not just a bulk sender. It is a multi-tenant Marketing OS that connects audience data, verified
+communication channels, AI assistance, visual workflows, conversations and measurable outcomes.
+Core promise: Find → Verify → Enrich → Segment → Engage → Automate → Convert → Analyze.
+MARKETING OS ├─ Engage: Email • WhatsApp • Social ├─ Audience: Contacts • Lists • Segments • Lead Intelligence ├─ Automation: Workflows
+• Triggers • Conditions • Actions ├─ AI: Campaign Copilot • Writer • Lead Scorer • Agents ├─ Inbox: Unified Conversations ├─ Analytics:
+Campaign • Deliverability • Funnel • ROI └─ Platform: Integrations • API • Billing • Security
+2. 100+ Feature Inventory
+Module
+Features
+Dashboard
+KPIs; campaign performance; lead funnel; channel health; active automations; inbox summary; AI
+recommendations; alerts; recent activity.
+Contacts
+Contacts; custom fields; tags; lists; segments; import/export; duplicate detection; consent; owner;
+notes; activity timeline; lifecycle stage.
+Email Verification
+Single check; CSV batch; syntax; domain; MX; mailbox-risk signal; disposable detection; role
+detection; catch-all; risk score; history; API.
+Email Marketing
+Campaigns; templates; HTML editor; drag/drop builder; personalization; merge tags; scheduling;
+tests; suppression; unsubscribe; A/B testing.
+Email Outreach
+Sequences; delays; follow-ups; conditional branches; stop-on-reply; stop-on-bounce; timezone
+scheduling; sender profiles; tasks.
+Deliverability
+SPF; DKIM; DMARC; domain health; bounce monitoring; complaint monitoring; suppression;
+sending recommendations; provider status.
+WhatsApp
+Business accounts; numbers; templates; campaigns; broadcasts to opted-in users; media; buttons;
+flows; inbox; delivery/read/reply; opt-out.
+Social Publishing
+Instagram; Facebook; LinkedIn; X; OAuth; composer; media library; calendar; scheduling where
+API permits; approvals; analytics.
+Lead Intelligence
+Enrichment; company data; segmentation; scoring; activity score; qualification; source; owner;
+duplicate merging.
+AI
+AI writer; subject lines; campaign generator; personalization; reply drafts; summaries; lead
+scoring; campaign insights; workflow copilot; agents.
+Automation
+Visual builder; triggers; actions; conditions; branches; waits; schedules; webhooks; API triggers; AI
+decisions; retries; logs; templates; versions.
+Unified Inbox
+Conversation list; channel filters; assignment; tags; notes; internal comments; SLA; canned
+replies; AI summary/draft; search; timeline.
+Analytics
+Overview; channel analytics; campaign analytics; funnel; deliverability; attribution; ROI; cohort;
+automation; AI usage; custom reports.
+Integrations
+Email providers; official WhatsApp provider/BSP; Meta; LinkedIn APIs where approved; X APIs
+where approved; CRM; ecommerce; Slack; Sheets; webhooks.
+Platform
+Workspaces; teams; RBAC; API keys; usage metering; billing; audit logs; notifications; feature
+flags; data export; retention; support.
+
+
+=== PAGE 3 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 3
+3. Exact Sidebar
+Group
+Navigation
+HOME
+Dashboard
+ENGAGE
+Email Email Verification Sequences WhatsApp Social Publishing Content Calendar
+AUDIENCE
+Contacts Lists Segments Lead Intelligence Lead Scoring
+AUTOMATION
+Workflows AI Agents Automation Templates Execution Logs
+INBOX
+Unified Inbox Email WhatsApp Social
+AI
+AI Campaign Builder AI Writer AI Assistant Knowledge Base
+ANALYTICS
+Overview Campaigns Channels Funnel Deliverability ROI Custom Reports
+INTEGRATIONS
+Connected Apps Channels API Keys Webhooks
+PLATFORM
+Team Roles & Permissions Notifications Billing & Usage Audit Logs Settings
+4. Roles & Permissions
+Use action-level RBAC, not just module-level access.
+Role
+Access
+Owner
+Everything; billing; workspace deletion; ownership; integrations; roles; export.
+Admin
+All operational modules; security/settings as granted.
+Marketing Manager
+Campaigns; audiences; automation; AI; analytics; inbox; approvals.
+Sales/Outreach
+Assigned contacts; sequences; inbox; tasks; lead scoring.
+Content Manager
+Social; content calendar; templates; approvals.
+Analyst
+Read-only analytics and reports.
+Developer
+API; webhooks; integrations; logs; limited data access.
+Support/Agent
+Assigned conversations; customer history; notes; tags.
+5. Multi-Tenant Model
+Organization → Workspace → Team → User → Role → Permissions. Every operational record must carry workspace_id.
+Users may belong to multiple workspaces. Agency mode can manage multiple client workspaces.
+Tenant isolation must be enforced in service authorization, database queries and background jobs. Sending identities,
+integrations, API keys, templates and usage are workspace-scoped.
+
+
+=== PAGE 4 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 4
+6. Core Workflows
+Workflow
+Sequence
+Email Verification
+CSV/API → validation → verification job → worker batches → classify → aggregate → export
+clean/risky/invalid.
+Email Campaign
+Audience → suppression/consent → sender → content → personalization → compliance → test → queue
+→ provider → webhook → analytics.
+WhatsApp
+Connect official account → approved template → opted-in audience → variables → compliance →
+queue → provider → delivery/read/reply events.
+Social
+Connect official account → compose → network validation → approval → schedule → official API →
+publish result → analytics.
+Lead
+Import/form/API → normalize → deduplicate → verify → enrich → score → assign → workflow → engage
+→ convert.
+Inbox
+Inbound event → contact resolve → conversation resolve → assignment → AI assist →
+human/approved agent reply → timeline → analytics.
+Automation
+Trigger → load published workflow version → execute node → persist state → wait/event → continue →
+complete/fail/retry.
+AI Agent
+Trigger → retrieve allowed context → model → validate → optional human approval → tool action →
+log decision/result.
+7. Visual Automation Engine
+UI: left node library, center canvas, right configuration inspector, bottom execution/debug panel. Workflow definitions
+are JSON documents with versioning.
+Node type
+Examples
+Triggers
+Contact Added; Form Submitted; Tag Added; Email Verified; Email Opened; Clicked; WhatsApp Reply;
+Message Received; Score Changed; Schedule; Webhook; API Event.
+Actions
+Send Email; Start Sequence; WhatsApp Template; Add/Remove Tag; Update Contact; Assign; Create
+Task; Notify; Webhook; Add/Remove List; AI Generate.
+Conditions
+If/Else; field; score; consent; email status; campaign event; date; timezone; channel availability; AI
+classification.
+Flow
+Wait; delay until; split; merge; loop with limit; retry; stop; goal/conversion.
+AI
+AI Decision; Classifier; Writer; Lead Scorer; Reply Draft; Agent Tool Call.
+Data
+Find Contact; Create Contact; Enrich; Query Segment; Read/Write Custom Field.
+Reliability: idempotency keys, durable state, retries, dead-letter queue, timeouts, rate limits, execution locks,
+replay/debug, workflow version lock and provider limits.
+8. Example Automation
+New Lead ↓ Email Verification ↓ Valid? ── NO → Tag "Invalid" → Stop ↓ YES Lead Score ↓ Score > 70? ── NO → Nurture Sequence ↓ YES Send
+Email ↓ Wait 2 days ↓ Opened/Clicked? ├─ YES → WhatsApp (opted-in) → Create Sales Task └─ NO → Follow-up Email
+
+
+=== PAGE 5 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 5
+9. AI Agent Architecture
+Agents must have explicit goals, tools, data scope, policies, approval requirements and usage budgets.
+Agent
+Purpose / tools
+Campaign Agent
+Strategy, audience recommendations, content drafts, analytics.
+Email Agent
+Personalized drafts, follow-ups, subject lines; approved sender rules.
+WhatsApp Agent
+Inbound assistance using approved knowledge and reply tools.
+Lead Agent
+Classification, scoring explanation, routing and enrichment.
+Inbox Agent
+Conversation summary, suggested replies, next-best action.
+Analytics Agent
+Explain trends, anomalies and campaign performance.
+Automation Agent
+Convert natural-language goals into draft workflows; activation requires permission/approval.
+AI safety: tenant isolation, PII minimization, prompt-injection defenses, tool allowlists, output validation, human approval
+for risky actions, model/version logging and cost budgets.
+10. Email Verification Service
+POST /v1/verifications → create asynchronous job → queue records → verification workers → status aggregation → results/export
+Result
+Meaning
+valid
+Signals indicate low delivery risk.
+invalid
+Clearly invalid/undeliverable.
+risky
+Potential delivery risk.
+role
+Generic mailbox such as info@/sales@.
+disposable
+Temporary/disposable provider.
+catch_all
+Domain accepts broad mailbox checks; certainty is limited.
+unknown
+Insufficient evidence; retry or retain as unknown.
+Store verification timestamp, provider/source, reason codes and confidence. Never promise 100% mailbox certainty.
+11. Email Sending Architecture
+Campaign Service → Audience + Suppression → Compliance + Personalization → Message Queue → Email Provider Adapter → Provider →
+Webhook Ingestion → Event Normalizer → Analytics / Contact Timeline
+•
+Separate marketing and transactional streams.
+•
+Honor unsubscribe/suppression before queueing a send.
+•
+Use provider webhooks where available.
+•
+Use provider rate limits and exponential backoff.
+•
+Legitimate ramp-up should use controlled volume and engagement—not artificial engagement or spam evasion.
+12. WhatsApp Business API Architecture
+WhatsApp Account → Business Number → Provider/BSP credentials → Template Registry → Opted-in Audience → Campaign/Flow → Provider API
+→ Webhooks → Message Normalizer → Conversation + Analytics
+•
+Store provider IDs separately from internal IDs.
+•
+Store consent source and timestamp per contact/channel.
+•
+Enforce opt-out before every marketing send.
+•
+Inbound replies may trigger workflows.
+•
+Do not build fake conversation warm-up or account-restriction bypass features.
+13. Social Publishing
+
+
+=== PAGE 6 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 6
+Layer
+Responsibility
+Connection
+OAuth/official authorization; token refresh; account identity.
+Composer
+Common editor plus network-specific validation.
+Scheduler
+Timezone-aware queue.
+Publisher
+Official API adapter.
+Events
+Capture publish/failure and supported metrics.
+Approval
+Draft → reviewer → approved → scheduled/published.
+Do not rely on browser bots, scraping or credential sharing where a platform requires/permits official API integration.
+
+
+=== PAGE 7 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 7
+14. Unified Inbox
+Channel Adapter → Message Normalizer → Contact Resolver → Conversation Resolver → Assignment/SLA → AI Summary/Draft → Human or
+approved Agent Response → Event Log → Analytics
+Entity
+Key fields
+Conversation
+id, workspace_id, contact_id, channel, status, assignee_id, priority, last_message_at
+Message
+id, conversation_id, direction, sender, recipient, content, media, provider_message_id, status,
+timestamps
+Event
+event_type, payload, actor, timestamp
+Internal Note
+conversation_id, author_id, body, visibility
+15. Database Model
+Table
+Important fields
+organizations
+id, name, status, plan_id, created_at
+workspaces
+id, organization_id, name, timezone, settings_json
+users / workspace_members
+user identity; workspace membership; role; status
+roles / permissions
+role definitions; permission keys; role_permission mapping
+contacts
+id, workspace_id, email, phone, name, lifecycle_stage, owner_id, consent_status
+contact_fields / values
+custom field definitions and contact values
+tags / contact_tags
+workspace tags and contact mappings
+lists / list_members
+saved contact collections
+segments
+workspace_id, definition_json
+companies
+company/domain/metadata and contact association
+lead_scores
+contact_id, score, model_version, reasons
+email_verifications
+address/contact, status, risk, checked_at, source
+suppression_entries
+workspace_id, channel, address, reason
+sender_identities
+workspace_id, channel, provider, identity, status
+email_campaigns / messages /
+events
+campaign, recipient message, provider status and events
+whatsapp_accounts / numbers /
+templates
+provider account, business number, template catalog
+whatsapp_campaigns / messages
+campaign, recipient, provider IDs, status
+social_accounts / posts / targets
+network account, content, target account, provider post
+conversations / messages / events
+unified inbox data and provider metadata
+workflows / versions / executions /
+node_runs
+workflow definition, version, state and node execution
+automation_events
+normalized internal events
+ai_agents / ai_runs
+agent configuration, model run, token/cost, status
+integrations / api_keys / webhooks
+connection metadata, hashed keys, endpoints
+usage_events / subscriptions
+metering and billing state
+audit_logs
+actor, action, entity, metadata, timestamp
+
+
+=== PAGE 8 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 8
+16. API Architecture
+Use versioned REST APIs for MVP, webhooks for outbound events, and queues/events for asynchronous work. Every
+resource is workspace-scoped.
+Domain
+Endpoints
+Auth
+POST /v1/auth/login; POST /v1/auth/refresh; POST /v1/auth/logout
+Contacts
+GET/POST /v1/contacts; GET/PATCH/DELETE /v1/contacts/{id}; POST /v1/contacts/import
+Verification
+POST /v1/verifications; GET /v1/verifications/{id}; GET /v1/verifications/{id}/results
+Campaigns
+GET/POST /v1/campaigns; PATCH /v1/campaigns/{id}; POST /v1/campaigns/{id}/test; /schedule; /cancel
+WhatsApp
+GET/POST /v1/whatsapp/accounts; GET/POST /v1/whatsapp/templates; POST /v1/whatsapp/campaigns;
+provider webhooks
+Social
+GET/POST /v1/social/accounts; POST /v1/social/posts; publish; schedule
+Inbox
+GET /v1/conversations; GET /v1/conversations/{id}/messages; POST /v1/conversations/{id}/messages;
+assign
+Automation
+GET/POST /v1/workflows; POST /v1/workflows/{id}/publish; /test; GET executions
+AI
+POST /v1/ai/campaign-draft; /score-lead; /reply-draft; /workflow-draft
+Analytics
+GET /v1/analytics/overview; /campaigns; /funnel; /deliverability
+Platform
+GET/POST /v1/integrations; /api-keys; /webhooks; GET /v1/usage
+API standards: OAuth/JWT; scoped API keys; idempotency-key on send/create endpoints; cursor pagination; request IDs;
+rate-limit headers; structured errors; audit logs.
+17. Event Model
+contact.created • contact.updated • contact.verified • contact.tag_added • email.sent • email.delivered • email.opened • email.clicked •
+email.bounced • email.complained • email.unsubscribed • whatsapp.sent • whatsapp.delivered • whatsapp.read • whatsapp.replied •
+whatsapp.opted_out • social.post.scheduled • social.post.published • social.post.failed • conversation.created •
+conversation.message_received • conversation.assigned • workflow.started • workflow.node_completed • workflow.completed •
+workflow.failed • lead.score_changed • lead.stage_changed
+Webhook delivery: sign payloads, retry with backoff, store delivery attempts, support replay, and allow event-level
+subscriptions.
+18. Queue & Worker Architecture
+Web/API ↓ Command Service ↓ Queue / Event Bus ├─ Verification Workers ├─ Email Workers ├─ WhatsApp Workers ├─ Social Workers ├─
+Workflow Workers ├─ AI Workers └─ Analytics Workers ↓ PostgreSQL • Redis • Object Storage
+Use separate queues by workload/provider, dead-letter queues, idempotency, distributed locks, retries, timeouts and
+provider-specific rate limits.
+
+
+=== PAGE 9 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 9
+19. UI Screen Inventory
+Screen
+Required UI
+Dashboard
+KPI cards; channel health; campaign trend; lead funnel; automation status; inbox summary; AI
+recommendations.
+Contacts
+Table; filters; bulk actions; import/export; tags; segments; contact detail.
+Contact Detail
+Profile; custom fields; consent; tags; score; company; activities; campaigns; conversations;
+timeline.
+Email Verification
+Upload; job progress; valid/risky/invalid cards; filters; export; API usage.
+Email Campaign Builder
+Audience → Sender → Content → Personalization → Compliance → Test → Schedule → Launch.
+Email Sequence Builder
+Steps; delays; branches; stop conditions; preview; activation.
+Deliverability
+SPF/DKIM/DMARC; domain health; bounces; complaints; suppression.
+WhatsApp Campaign
+Account; approved template; audience; variables; preview; schedule; metrics.
+WhatsApp Inbox
+Conversation list; chat; contact panel; templates; notes; assignment.
+Social Calendar
+Month/week/list; channel filters; drafts; approvals; scheduled/published.
+Post Composer
+Editor; media; network previews; scheduling; approval.
+Lead Intelligence
+Filters; enrichment; score; company/lead details; recommendations.
+Workflow Builder
+Node library; canvas; inspector; variables; test; version history.
+Workflow Execution
+Execution timeline; node inputs/outputs; error; retry/replay.
+AI Agents
+Agent list; goals; tools; knowledge; policies; usage; test console.
+Unified Inbox
+All conversations; filters; SLA; assignment; AI summary/draft.
+Analytics
+Overview; campaign; channels; funnel; deliverability; ROI; custom reports.
+Integrations
+Connections; status; scopes; reconnect; disconnect.
+API/Webhooks
+Keys; scopes; event subscriptions; delivery logs.
+Team/Roles
+Users; teams; roles; permission matrix.
+Billing/Usage
+Plan; limits; usage meters; invoices; overage alerts.
+Settings
+Workspace; sending; consent; security; notifications; retention.
+20. Campaign Builder UX
+Step
+UI
+1 Audience
+Lists/segments; filters; recipient count; exclusions; suppression preview.
+2 Sender
+Email identity or WhatsApp account/template or social target.
+3 Content
+Editor; variables; AI; preview; media; CTA.
+4 Personalization
+Fallback values; conditional content; personalization limits.
+5 Compliance
+Consent; opt-out; suppression; provider constraints.
+6 Test
+Test send; preview by contact; link checker; variable validation.
+7 Schedule
+Timezone; window; rate; approval; final checklist; launch.
+21. Analytics
+Area
+Metrics
+Email
+Sent; delivered; bounced; complained; opened; clicked; replied; unsubscribed; conversions.
+WhatsApp
+Sent; delivered; read; replied; failed; opt-out; template performance.
+Social
+Published; reach/impressions where available; engagement; clicks; account metrics where available.
+Leads
+New; verified %; enriched %; score distribution; lifecycle movement; owner performance.
+
+
+=== PAGE 10 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 10
+Area
+Metrics
+Automation
+Executions; completion; failure; node latency; goal/conversion rate.
+AI
+Runs; tokens; cost; acceptance; human edits; tool calls; outcomes.
+Business
+Lead/conversion cost and ROI where reliable source data exists.
+Do not claim revenue attribution unless a trustworthy conversion source is connected.
+
+
+=== PAGE 11 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 11
+22. Security & Compliance
+•
+TLS in transit and encryption at rest.
+•
+Secrets/tokens in a secret manager; never plain database fields.
+•
+Hash API keys; show them only once.
+•
+Tenant isolation on every resource and background job.
+•
+RBAC + optional 2FA.
+•
+Audit logs for login, export, deletion, permissions, integrations and sends.
+•
+Consent source/timestamp and channel-specific opt-out.
+•
+Immediate unsubscribe/suppression enforcement.
+•
+PII minimization, retention and deletion/export controls.
+•
+AI tenant isolation and tool allowlists.
+•
+Human approval for risky/high-volume actions.
+•
+Rate limits and anomaly detection.
+•
+Legal/compliance review for each target market before production.
+23. Recommended Tech Stack
+Layer
+Recommendation
+Frontend
+Next.js + TypeScript + Tailwind + component system
+Backend
+Node.js + NestJS/TypeScript
+Database
+PostgreSQL + Prisma/Drizzle
+Cache/short state
+Redis
+Queues
+BullMQ/Redis initially; Kafka/RabbitMQ later if required
+Storage
+S3-compatible object storage
+Search
+Postgres FTS initially; OpenSearch later
+Observability
+OpenTelemetry + centralized logs/metrics
+Infra
+Docker; Kubernetes only when justified
+CI/CD
+GitHub Actions
+Secrets
+Cloud secret manager/Vault
+AI
+Provider abstraction layer; multiple model providers possible
+24. Service Boundaries
+API/BFF Auth & RBAC Workspace Contacts & Audience Verification Campaigns Channel Adapters Conversations/Inbox Workflow Orchestrator AI
+Gateway / Agent Runtime Analytics Integrations Notifications Billing & Usage Audit/Compliance
+For a small team, implement these as modules in a modular monolith. Extract workers/services only when load or team
+ownership justifies it.
+25. API Error Standard
+{ "error": { "code": "CONTACT_ALREADY_EXISTS", "message": "A contact with this email already exists.", "request_id": "req_123", "details": {}
+} }
+HTTP
+Meaning
+400
+Input/business validation
+401
+Authentication
+403
+Authorization
+404
+Not found
+409
+Conflict/idempotency
+
+
+=== PAGE 12 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 12
+HTTP
+Meaning
+422
+Semantic validation
+429
+Rate limit
+500
+Unexpected error
+502/503
+Temporary upstream/provider error
+26. Pricing Architecture
+Use base subscription + configurable usage meters. Do not hard-code provider costs into business logic.
+Plan
+Target / example
+Starter
+Small business; contacts; email; verification quota; basic automation; limited channels; basic analytics.
+Growth
+Higher usage; sequences; advanced automation; AI credits; unified inbox; advanced analytics.
+Pro
+Agencies/teams; multiple workspaces; advanced AI agents; approvals; API/webhooks; custom reports.
+Enterprise
+Custom limits; SSO; SLA; advanced security; dedicated support; custom retention/deployment options.
+Meters can include contacts, email sends, verification units, WhatsApp/provider usage, AI credits, social accounts,
+storage, workflow executions and API requests.
+27. MVP → Phase 2 → Phase 3
+Phase
+Scope
+MVP
+Auth/RBAC; workspaces; contacts; CSV; verification; email campaigns; sequences; consent/suppression; email
+provider abstraction; WhatsApp official integration; WhatsApp inbox; workflow v1; analytics; billing/usage;
+audit.
+Phase 2
+Social publishing; enrichment; advanced segments; AI writer; AI scoring; AI inbox assistant; workflow
+templates; advanced analytics; API/webhooks; multiple providers; approvals.
+Phase 3
+AI agents; advanced attribution; agency/white-label; custom reports; more social analytics; SMS/RCS/voice
+where justified; enterprise SSO/security.
+
+
+=== PAGE 13 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 13
+28. Codebase Structure
+apps/ web/ api/ worker/ packages/ ui/ database/ auth/ events/ workflow-engine/ channel-adapters/ ai/ analytics/ validation/ infra/ docker/
+terraform/ docs/ api/ workflows/ runbooks/
+API domain modules: auth, workspaces, contacts, audiences, verification, campaigns, email, whatsapp, social,
+conversations, workflows, agents, analytics, integrations, billing, audit.
+29. Testing Strategy
+•
+Unit tests for validation, scoring, workflow conditions and provider adapters.
+•
+Integration tests for database and queue behavior.
+•
+Provider contract tests and webhook signature tests.
+•
+Workflow deterministic replay tests.
+•
+Idempotency tests for all send/create operations.
+•
+RBAC and tenant-isolation test matrix.
+•
+Load tests for campaign queueing.
+•
+End-to-end tests for campaign launch, WhatsApp flow and workflow activation.
+•
+Security tests for authorization, secrets and injection risks.
+•
+AI evaluation sets for drafts, classifications and agent tool use.
+30. Observability
+Area
+Monitor
+API
+Latency; errors; throughput; rate limits.
+Queues
+Depth; oldest job; failures; retries; dead letters.
+Providers
+API errors; rate limits; delivery failures; webhook delays.
+Campaigns
+Send failures; abnormal bounce/complaint spikes.
+Automation
+Execution latency; failed/stuck nodes.
+AI
+Latency; tokens/cost; failures; tool errors; policy flags.
+Database
+Connections; slow queries; storage; backups.
+Security
+Failed logins; unusual exports; permission changes.
+31. Acceptance Criteria
+•
+Workspace and role-based team access works.
+•
+Contacts import, deduplicate and export.
+•
+Verification is asynchronous and produces auditable results.
+•
+Suppression/unsubscribe blocks future marketing sends.
+•
+Email campaign can be created, tested, scheduled and measured.
+•
+Provider webhooks update normalized message state.
+•
+WhatsApp official account/template flow works with consent controls.
+•
+Social publishing only uses supported official APIs.
+•
+Workflow supports trigger + condition + action + delay and survives restarts.
+•
+Duplicate events cannot cause duplicate sends.
+•
+Unified inbox supports assignment and normalized messages.
+•
+AI drafts do not auto-send without required permission/approval.
+•
+Analytics distinguish confirmed provider metrics from estimates.
+•
+Tenant isolation is enforced.
+•
+Privileged actions are audited.
+
+
+=== PAGE 14 ===
+XSPACEWEB • Marketing OS • Developer Specification
+Page 14
+•
+API keys are hashed.
+•
+Usage is metered for billing.
+•
+Export/deletion controls exist.
+32. Development Order
+1. Auth + workspace + RBAC 2. Database + events + audit 3. Contacts + lists + segments 4. Email verification 5. Email provider abstraction +
+campaigns 6. Suppression/consent + deliverability 7. WhatsApp adapter + templates + inbox 8. Queue/workflow foundation 9. Visual workflow
+builder 10. Analytics/event aggregation 11. Social adapters 12. AI gateway + writer + scoring 13. Unified inbox expansion 14. API/webhooks +
+developer portal 15. Billing/usage + agency features 16. Enterprise security/scale
+33. Final Architecture Blueprint
+XSPACEWEB MARKETING OS │ ┌──────────────────┼──────────────────┐ ↓ ↓ ↓ AUDIENCE ENGAGE INTELLIGENCE Contacts / Leads Email
+/ WhatsApp AI / Analytics Verify / Enrich Social Publishing Lead Scoring Segments Unified Inbox AI Agents
+└──────────────────┼──────────────────┘ ↓ AUTOMATION ENGINE │ Trigger → Decision → Action → Wait ↓ EVENT LAYER ↓ PostgreSQL •
+Redis • Object Storage ↓ PROVIDER ADAPTERS Email • WhatsApp • Social • AI
+Final positioning: Find → Verify → Engage → Automate → Convert → Analyze. Build the core as a modular, provider-agnostic
+platform so new channels and AI agents can be added without changing the workflow engine.
+34. Developer Handoff Checklist
+•
+Freeze the product scope for MVP before coding.
+•
+Select exact email, verification, WhatsApp and social providers and document their current API permissions/limits.
+•
+Create OpenAPI contracts and database migrations.
+•
+Create event catalog before building automations.
+•
+Build channel adapters independently from campaign/workflow logic.
+•
+Version workflow definitions from day one.
+•
+Make compliance/suppression checks part of the send pipeline, not just UI.
+•
+Prototype the eight key screens first: Dashboard, Contacts, Verification, Campaign Builder, WhatsApp, Social Calendar,
+Workflow Builder, Unified Inbox.
+•
+Set up staging provider accounts and test numbers/domains.
+•
+Load-test queues before enabling large campaigns.
+•
+Create operational runbooks for provider outages, webhook delays, bounce spikes and queue failures.
+
+

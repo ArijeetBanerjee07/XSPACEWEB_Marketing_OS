@@ -25,6 +25,7 @@ model User {
   smsTemplates  SmsTemplate[]
   voiceCampaigns VoiceCampaign[]
   voiceTemplates VoiceTemplate[]
+  socialPosts   SocialPost[]
 
   @@map("users")
 }
@@ -72,6 +73,11 @@ model Workspace {
   voiceSettings  VoiceSettings?
   voiceCallJobs  VoiceCallJob[]
   voiceCallEvents VoiceCallEvent[]
+  socialAccounts    SocialAccount[]
+  socialPosts       SocialPost[]
+  whatsappAccounts  WhatsAppAccount[]
+  whatsappTemplates WhatsAppTemplate[]
+  whatsappCampaigns WhatsAppCampaign[]
 
   @@map("workspaces")
 }
@@ -939,5 +945,176 @@ model VoiceSettings {
   @@map("voice_settings")
 }
 
+model SocialAccount {
+  id                String            @id @default(uuid())
+  workspaceId       String
+  provider          String            // LINKEDIN, TWITTER, FACEBOOK, INSTAGRAM
+  providerAccountId String            // ID or handle from the provider
+  name              String            // Display name e.g. "Acme Corp LinkedIn"
+  handle            String?           // @handle
+  avatarUrl         String?
+  accessToken       String?
+  refreshToken      String?
+  tokenExpiresAt    DateTime?
+  status            String            @default("ACTIVE") // ACTIVE, EXPIRED, DISCONNECTED, ERROR
+  settings          Json?             // Provider-specific config
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
+  workspace         Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  postTargets       SocialPostTarget[]
 
+  @@unique([workspaceId, provider, providerAccountId])
+  @@index([workspaceId])
+  @@index([workspaceId, provider])
+  @@index([workspaceId, status])
+  @@map("social_accounts")
+}
+
+model SocialPost {
+  id               String             @id @default(uuid())
+  workspaceId      String
+  userId           String?
+  title            String?
+  content          String             // Base caption content
+  mediaUrls        String[]           @default([])
+  status           String             @default("DRAFT") // DRAFT, PENDING_APPROVAL, APPROVED, SCHEDULED, PUBLISHING, PUBLISHED, PARTIALLY_PUBLISHED, FAILED
+  scheduledAt      DateTime?
+  publishedAt      DateTime?
+
+  requiresApproval Boolean            @default(false)
+  approvedByUserId String?
+  approvedAt       DateTime?
+  rejectionReason  String?
+
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  workspace        Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  targets          SocialPostTarget[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, status])
+  @@index([workspaceId, scheduledAt])
+  @@index([workspaceId, createdAt])
+  @@map("social_posts")
+}
+
+model SocialPostTarget {
+  id              String         @id @default(uuid())
+  postId          String
+  accountId       String
+  customContent   String?        // Overridden caption tailored for this specific platform
+  customMediaUrls String[]       @default([])
+  status          String         @default("PENDING") // PENDING, PUBLISHED, FAILED
+  providerPostId  String?
+  providerUrl     String?
+  errorMessage    String?
+  publishedAt     DateTime?
+
+  impressions     Int            @default(0)
+  likes           Int            @default(0)
+  comments        Int            @default(0)
+  shares          Int            @default(0)
+  clicks          Int            @default(0)
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  post            SocialPost     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  account         SocialAccount  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, accountId])
+  @@index([postId])
+  @@index([accountId])
+  @@index([status])
+  @@map("social_post_targets")
+}
+
+model WhatsAppAccount {
+  id                String             @id @default(uuid())
+  workspaceId       String
+  phoneNumber       String             // e.g. "+918292526386"
+  senderName        String?            // e.g. "NexaReach Support"
+  provider          String             @default("FAST2SMS") // FAST2SMS, META_CLOUD
+  status            String             @default("ACTIVE") // ACTIVE, PENDING, DISCONNECTED
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaigns         WhatsAppCampaign[]
+  templates         WhatsAppTemplate[]
+
+  @@unique([workspaceId, phoneNumber])
+  @@index([workspaceId])
+  @@map("whatsapp_accounts")
+}
+
+model WhatsAppTemplate {
+  id           String           @id @default(uuid())
+  workspaceId  String
+  accountId    String?
+  name         String           // template name e.g. "welcome_offer"
+  fast2smsId   Int?             // Fast2SMS message_id / template ID
+  category     String           @default("MARKETING") // MARKETING, UTILITY, AUTHENTICATION
+  body         String           // Body text with {{1}}, {{2}} or {{name}}
+  sampleValues String[]         @default([]) // e.g. ["John", "20% OFF"]
+  status       String           @default("APPROVED") // APPROVED, PENDING, REJECTED
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  workspace    Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account      WhatsAppAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  campaigns    WhatsAppCampaign[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+  @@map("whatsapp_templates")
+}
+
+model WhatsAppCampaign {
+  id              String            @id @default(uuid())
+  workspaceId     String
+  accountId       String?
+  templateId      String?
+  name            String
+  status          String            @default("DRAFT") // DRAFT, SCHEDULED, SENDING, SENT, FAILED
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  totalRecipients Int               @default(0)
+  sentCount       Int               @default(0)
+  deliveredCount  Int               @default(0)
+  failedCount     Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  workspace       Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account         WhatsAppAccount?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  template        WhatsAppTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  messages        WhatsAppMessage[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, status])
+  @@map("whatsapp_campaigns")
+}
+
+model WhatsAppMessage {
+  id                String            @id @default(uuid())
+  campaignId        String
+  phone             String
+  contactName       String?
+  variables         String[]          @default([])
+  status            String            @default("PENDING") // PENDING, SENT, DELIVERED, READ, FAILED
+  providerMessageId String?
+  errorMessage      String?
+  sentAt            DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  campaign          WhatsAppCampaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([status])
+  @@map("whatsapp_messages")
+}

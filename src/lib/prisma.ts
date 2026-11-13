@@ -49,7 +49,7 @@ function createPrismaClient(): PrismaClient {
   return new PrismaClient({ adapter });
 }
 
-// In development, ensure the cached Prisma client has newly generated models (campaign, sendingDomain, emailSendRecord)
+// In development, ensure the cached Prisma client has newly generated models
 const cachedPrisma = globalForPrisma.prisma as (PrismaClient & Record<string, unknown>) | undefined;
 const isStale = Boolean(
   cachedPrisma &&
@@ -64,7 +64,12 @@ const isStale = Boolean(
       !cachedPrisma.voiceTemplate ||
       !cachedPrisma.voiceSettings ||
       !cachedPrisma.voiceCallJob ||
-      !cachedPrisma.voiceCallEvent)
+      !cachedPrisma.voiceCallEvent ||
+      !cachedPrisma.socialAccount ||
+      !cachedPrisma.whatsAppAccount ||
+      !cachedPrisma.whatsAppTemplate ||
+      !cachedPrisma.whatsAppCampaign ||
+      !cachedPrisma.whatsAppMessage)
 );
 
 export const prisma: PrismaClient = (!cachedPrisma || isStale) ? createPrismaClient() : cachedPrisma;

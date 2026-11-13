@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireAuth } from "@/lib/auth";
 import { contactsService } from "@/lib/services/contacts";
 
+import { prisma } from "@/lib/prisma";
+
 const bulkImportSchema = z.object({
   contacts: z.array(
     z.object({
@@ -19,6 +21,9 @@ const bulkImportSchema = z.object({
     })
   ).min(1, "At least one contact must be provided"),
   listIds: z.array(z.string()).optional(),
+  listId: z.string().optional(),
+  newListName: z.string().optional(),
+  duplicateStrategy: z.enum(["skip", "update"]).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -34,7 +39,35 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await contactsService.bulkImportContacts(auth.workspace.id, parsed.data);
+    const targetListIds: string[] = [...(parsed.data.listIds || [])];
+    if (parsed.data.listId) {
+      targetListIds.push(parsed.data.listId);
+    }
+
+    if (parsed.data.newListName && parsed.data.newListName.trim()) {
+      const trimmedName = parsed.data.newListName.trim();
+      const existing = await prisma.contactList.findFirst({
+        where: { workspaceId: auth.workspace.id, name: trimmedName },
+      });
+      if (existing) {
+        targetListIds.push(existing.id);
+      } else {
+        const created = await prisma.contactList.create({
+          data: {
+            workspaceId: auth.workspace.id,
+            name: trimmedName,
+          },
+        });
+        targetListIds.push(created.id);
+      }
+    }
+
+    const finalPayload = {
+      ...parsed.data,
+      listIds: Array.from(new Set(targetListIds)),
+    };
+
+    const result = await contactsService.bulkImportContacts(auth.workspace.id, finalPayload);
     return NextResponse.json({ success: true, ...result });
   } catch (error: any) {
     if (error.message?.includes("Authentication required")) {

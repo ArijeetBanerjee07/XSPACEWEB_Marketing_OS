@@ -25,7 +25,8 @@
     "test:voice-templates": "tsx tests/voice-templates.test.ts",
     "test:voice-reports": "tsx tests/voice-reports-settings.test.ts",
     "test:voice-all": "tsx tests/voice-campaigns.test.ts && tsx tests/voice-audience-compliance.test.ts && tsx tests/voice-templates.test.ts && tsx tests/voice-reports-settings.test.ts",
-    "test:all": "tsx tests/phase2-single-verification.test.ts && tsx tests/phase3-bulk-verification.test.ts && tsx tests/phase5-suppression-list.test.ts && tsx tests/email-templates.test.ts && tsx tests/deliverability.test.ts && tsx tests/sms-campaigns.test.ts && tsx tests/sms-audience-compliance.test.ts && tsx tests/sms-templates.test.ts && tsx tests/sms-reports.test.ts && tsx tests/sms-settings.test.ts && tsx tests/voice-campaigns.test.ts && tsx tests/voice-audience-compliance.test.ts && tsx tests/voice-templates.test.ts && tsx tests/voice-reports-settings.test.ts",
+    "test:social": "tsx tests/social-publishing.test.ts",
+    "test:all": "tsx tests/phase2-single-verification.test.ts && tsx tests/phase3-bulk-verification.test.ts && tsx tests/phase5-suppression-list.test.ts && tsx tests/email-templates.test.ts && tsx tests/deliverability.test.ts && tsx tests/sms-campaigns.test.ts && tsx tests/sms-audience-compliance.test.ts && tsx tests/sms-templates.test.ts && tsx tests/sms-reports.test.ts && tsx tests/sms-settings.test.ts && tsx tests/voice-campaigns.test.ts && tsx tests/voice-audience-compliance.test.ts && tsx tests/voice-templates.test.ts && tsx tests/voice-reports-settings.test.ts && tsx tests/social-publishing.test.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -62,7 +63,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.0",
+    "eslint-config-next": "16.4.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
