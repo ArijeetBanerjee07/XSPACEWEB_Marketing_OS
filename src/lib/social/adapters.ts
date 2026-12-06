@@ -1,19 +1,32 @@
 import { SocialProvider, NETWORK_RULES, PublishResult } from "./types";
+import { decryptToken } from "@/lib/crypto";
+
+const META_GRAPH = "https://graph.facebook.com/v21.0";
 
 export interface PublishPayload {
   content: string;
   mediaUrls: string[];
   account: {
     id: string;
+    providerAccountId?: string;
     provider: SocialProvider;
     name: string;
     handle?: string | null;
     accessToken?: string | null;
+    refreshToken?: string | null;
   };
 }
 
+function isVideoUrl(url: string): boolean {
+  return /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url);
+}
+
 export class SocialAdapterRegistry {
-  static validate(provider: SocialProvider, content: string, mediaUrls: string[]): { valid: boolean; errors: string[] } {
+  static validate(
+    provider: SocialProvider,
+    content: string,
+    mediaUrls: string[]
+  ): { valid: boolean; errors: string[] } {
     const rules = NETWORK_RULES[provider];
     const errors: string[] = [];
 
@@ -42,7 +55,7 @@ export class SocialAdapterRegistry {
   }
 
   static async publish(payload: PublishPayload): Promise<PublishResult> {
-    const { provider, handle, accessToken } = payload.account;
+    const { provider, handle, providerAccountId } = payload.account;
     const cleanHandle = handle?.replace(/^@/, "") || "user";
     const validation = this.validate(provider, payload.content, payload.mediaUrls);
 
@@ -53,10 +66,252 @@ export class SocialAdapterRegistry {
       };
     }
 
-    // 1. Live X (Twitter) API v2 Integration (if credentials configured)
-    if (provider === "TWITTER" && (accessToken || process.env.TWITTER_BEARER_TOKEN)) {
+    const token = decryptToken(payload.account.accessToken);
+    if (!token) {
+      return {
+        success: false,
+        error: `${provider} account "${payload.account.name}" is not authorized via OAuth. Please reconnect it on the Connected Accounts page before publishing.`,
+      };
+    }
+
+    // 1. LIVE FACEBOOK PAGE GRAPH API
+    if (provider === "FACEBOOK") {
+      if (!providerAccountId) {
+        return { success: false, error: "Facebook Page ID is missing. Please reconnect via Meta OAuth." };
+      }
+
       try {
-        const token = accessToken || process.env.TWITTER_BEARER_TOKEN;
+        // Single image post
+        if (payload.mediaUrls.length === 1 && !isVideoUrl(payload.mediaUrls[0])) {
+          const res = await fetch(`${META_GRAPH}/${encodeURIComponent(providerAccountId)}/photos`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              url: payload.mediaUrls[0],
+              caption: payload.content,
+              access_token: token,
+            }),
+          });
+          const json = await res.json();
+          if (!res.ok || json.error) {
+            return {
+              success: false,
+              error: json.error?.message || `Facebook photo publish failed (HTTP ${res.status})`,
+            };
+          }
+          const postId = json.post_id || json.id;
+          return {
+            success: true,
+            providerPostId: postId,
+            providerUrl: `https://www.facebook.com/${postId}`,
+          };
+        }
+
+        // Multiple image carousel / album post
+        if (payload.mediaUrls.length > 1) {
+          const attachedMedia: Array<{ media_fbid: string }> = [];
+          for (const mediaUrl of payload.mediaUrls) {
+            if (isVideoUrl(mediaUrl)) continue;
+            const photoRes = await fetch(`${META_GRAPH}/${encodeURIComponent(providerAccountId)}/photos`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                url: mediaUrl,
+                published: false,
+                access_token: token,
+              }),
+            });
+            const photoJson = await photoRes.json();
+            if (photoRes.ok && photoJson.id) {
+              attachedMedia.push({ media_fbid: photoJson.id });
+            }
+          }
+
+          const feedRes = await fetch(`${META_GRAPH}/${encodeURIComponent(providerAccountId)}/feed`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: payload.content,
+              attached_media: attachedMedia,
+              access_token: token,
+            }),
+          });
+          const feedJson = await feedRes.json();
+          if (!feedRes.ok || feedJson.error) {
+            return {
+              success: false,
+              error: feedJson.error?.message || `Facebook multi-photo publish failed`,
+            };
+          }
+          return {
+            success: true,
+            providerPostId: feedJson.id,
+            providerUrl: `https://www.facebook.com/${feedJson.id}`,
+          };
+        }
+
+        // Text-only (or video link) Page feed post
+        const feedRes = await fetch(`${META_GRAPH}/${encodeURIComponent(providerAccountId)}/feed`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: payload.content,
+            access_token: token,
+          }),
+        });
+        const feedJson = await feedRes.json();
+        if (!feedRes.ok || feedJson.error) {
+          return {
+            success: false,
+            error: feedJson.error?.message || `Facebook publish failed (HTTP ${feedRes.status})`,
+          };
+        }
+        return {
+          success: true,
+          providerPostId: feedJson.id,
+          providerUrl: `https://www.facebook.com/${feedJson.id}`,
+        };
+      } catch (err: any) {
+        return { success: false, error: `Facebook API error: ${err.message}` };
+      }
+    }
+
+    // 2. LIVE INSTAGRAM GRAPH API (2-step Media Container + Publish)
+    if (provider === "INSTAGRAM") {
+      if (!providerAccountId) {
+        return { success: false, error: "Instagram Business ID is missing. Please reconnect via Meta OAuth." };
+      }
+      if (payload.mediaUrls.length === 0) {
+        return { success: false, error: "Instagram requires at least one public HTTPS image or video." };
+      }
+
+      try {
+        let creationId: string | undefined;
+
+        if (payload.mediaUrls.length === 1) {
+          const url = payload.mediaUrls[0];
+          const containerBody: Record<string, any> = isVideoUrl(url)
+            ? {
+                media_type: "REELS",
+                video_url: url,
+                caption: payload.content,
+                access_token: token,
+              }
+            : {
+                image_url: url,
+                caption: payload.content,
+                access_token: token,
+              };
+
+          const cRes = await fetch(`${META_GRAPH}/${encodeURIComponent(providerAccountId)}/media`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(containerBody),
+          });
+          const cJson = await cRes.json();
+          if (!cRes.ok || !cJson.id) {
+            return {
+              success: false,
+              error: cJson.error?.message || "Instagram failed to create media container.",
+            };
+          }
+          creationId = cJson.id;
+        } else {
+          // Carousel post
+          const childIds: string[] = [];
+          for (const url of payload.mediaUrls.slice(0, 10)) {
+            const childBody: Record<string, any> = isVideoUrl(url)
+              ? { media_type: "VIDEO", video_url: url, is_carousel_item: true, access_token: token }
+              : { image_url: url, is_carousel_item: true, access_token: token };
+            const childRes = await fetch(`${META_GRAPH}/${encodeURIComponent(providerAccountId)}/media`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(childBody),
+            });
+            const childJson = await childRes.json();
+            if (!childRes.ok || !childJson.id) {
+              return {
+                success: false,
+                error: childJson.error?.message || "Instagram carousel item upload failed.",
+              };
+            }
+            childIds.push(childJson.id);
+          }
+
+          const carouselRes = await fetch(`${META_GRAPH}/${encodeURIComponent(providerAccountId)}/media`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              media_type: "CAROUSEL",
+              children: childIds.join(","),
+              caption: payload.content,
+              access_token: token,
+            }),
+          });
+          const carouselJson = await carouselRes.json();
+          if (!carouselRes.ok || !carouselJson.id) {
+            return {
+              success: false,
+              error: carouselJson.error?.message || "Instagram carousel container creation failed.",
+            };
+          }
+          creationId = carouselJson.id;
+        }
+
+        // Wait briefly for container processing if needed (max 5 polls x 1.5s)
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const statusRes = await fetch(
+            `${META_GRAPH}/${creationId}?fields=status_code&access_token=${encodeURIComponent(token)}`
+          );
+          const statusJson = await statusRes.json();
+          if (statusJson.status_code === "FINISHED" || !statusJson.status_code) break;
+          if (statusJson.status_code === "ERROR") {
+            return { success: false, error: "Instagram media container processing failed." };
+          }
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+
+        const pubRes = await fetch(
+          `${META_GRAPH}/${encodeURIComponent(providerAccountId)}/media_publish`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              creation_id: creationId,
+              access_token: token,
+            }),
+          }
+        );
+        const pubJson = await pubRes.json();
+        if (!pubRes.ok || !pubJson.id) {
+          return {
+            success: false,
+            error: pubJson.error?.message || "Instagram media publish failed.",
+          };
+        }
+
+        let permalink = `https://www.instagram.com/${cleanHandle}/`;
+        const metaRes = await fetch(
+          `${META_GRAPH}/${pubJson.id}?fields=permalink&access_token=${encodeURIComponent(token)}`
+        );
+        const metaJson = await metaRes.json();
+        if (metaRes.ok && metaJson.permalink) {
+          permalink = metaJson.permalink;
+        }
+
+        return {
+          success: true,
+          providerPostId: pubJson.id,
+          providerUrl: permalink,
+        };
+      } catch (err: any) {
+        return { success: false, error: `Instagram API error: ${err.message}` };
+      }
+    }
+
+    // 3. LIVE X (TWITTER) API v2
+    if (provider === "TWITTER") {
+      try {
         const res = await fetch("https://api.twitter.com/2/tweets", {
           method: "POST",
           headers: {
@@ -66,103 +321,76 @@ export class SocialAdapterRegistry {
           body: JSON.stringify({ text: payload.content }),
         });
 
-        if (res.ok) {
-          const json = await res.json();
-          const tweetId = json.data?.id || `live_${Date.now()}`;
+        const json = await res.json();
+        if (!res.ok || !json.data?.id) {
           return {
-            success: true,
-            providerPostId: tweetId,
-            providerUrl: `https://x.com/${cleanHandle}/status/${tweetId}`,
+            success: false,
+            error: json.detail || json.title || json.errors?.[0]?.message || `X API rejected tweet (HTTP ${res.status})`,
           };
         }
+
+        return {
+          success: true,
+          providerPostId: json.data.id,
+          providerUrl: `https://x.com/${cleanHandle}/status/${json.data.id}`,
+        };
       } catch (err: any) {
-        console.warn("Live Twitter API error, proceeding with sandbox adapter:", err.message);
+        return { success: false, error: `X API error: ${err.message}` };
       }
     }
 
-    // 2. Live LinkedIn REST API Integration (if credentials configured)
-    if (provider === "LINKEDIN" && accessToken) {
+    // 4. LIVE LINKEDIN UGC POSTS API
+    if (provider === "LINKEDIN") {
+      if (!providerAccountId) {
+        return { success: false, error: "LinkedIn member ID missing. Please reconnect via LinkedIn OAuth." };
+      }
       try {
+        const authorUrn = providerAccountId.startsWith("urn:li:")
+          ? providerAccountId
+          : `urn:li:person:${providerAccountId}`;
+
         const res = await fetch("https://api.linkedin.com/v2/ugcPosts", {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${accessToken}`,
+            Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
             "X-Restli-Protocol-Version": "2.0.0",
           },
           body: JSON.stringify({
-            author: `urn:li:person:${payload.account.id}`,
+            author: authorUrn,
             lifecycleState: "PUBLISHED",
             specificContent: {
               "com.linkedin.ugc.ShareContent": {
                 shareCommentary: { text: payload.content },
-                shareMediaCategory: payload.mediaUrls.length > 0 ? "IMAGE" : "NONE",
+                shareMediaCategory: "NONE",
               },
             },
             visibility: { "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC" },
           }),
         });
 
-        if (res.ok) {
-          const json = await res.json();
-          const urn = json.id || `urn:li:share:live_${Date.now()}`;
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
           return {
-            success: true,
-            providerPostId: urn,
-            providerUrl: `https://www.linkedin.com/feed/update/${urn}`,
+            success: false,
+            error: json.message || `LinkedIn API rejected post (HTTP ${res.status})`,
           };
         }
-      } catch (err: any) {
-        console.warn("Live LinkedIn API error, proceeding with sandbox adapter:", err.message);
-      }
-    }
 
-    // 3. High-Fidelity Sandbox / Simulator Mode
-    const uniqueSuffix = Math.random().toString(36).substring(2, 9);
-    const timestamp = Date.now();
-
-    switch (provider) {
-      case "TWITTER": {
-        const tweetId = `184${timestamp.toString().slice(-10)}${uniqueSuffix.slice(0, 3)}`;
-        return {
-          success: true,
-          providerPostId: tweetId,
-          providerUrl: `https://x.com/${cleanHandle}/status/${tweetId}`,
-        };
-      }
-
-      case "LINKEDIN": {
-        const urn = `urn:li:share:719${timestamp.toString().slice(-10)}`;
+        const urn = json.id || res.headers.get("x-restli-id") || `urn:li:share:${Date.now()}`;
         return {
           success: true,
           providerPostId: urn,
           providerUrl: `https://www.linkedin.com/feed/update/${urn}`,
         };
+      } catch (err: any) {
+        return { success: false, error: `LinkedIn API error: ${err.message}` };
       }
-
-      case "FACEBOOK": {
-        const fbPostId = `1029384756_${timestamp.toString().slice(-8)}`;
-        return {
-          success: true,
-          providerPostId: fbPostId,
-          providerUrl: `https://www.facebook.com/${cleanHandle}/posts/${fbPostId}`,
-        };
-      }
-
-      case "INSTAGRAM": {
-        const shortcode = `C${uniqueSuffix.toUpperCase()}`;
-        return {
-          success: true,
-          providerPostId: `ig_post_${timestamp}`,
-          providerUrl: `https://www.instagram.com/p/${shortcode}/`,
-        };
-      }
-
-      default:
-        return {
-          success: false,
-          error: `Unsupported provider: ${provider}`,
-        };
     }
+
+    return {
+      success: false,
+      error: `Unsupported social provider: ${provider}`,
+    };
   }
 }

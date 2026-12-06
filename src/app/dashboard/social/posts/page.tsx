@@ -30,6 +30,7 @@ interface Target {
   status: string;
   providerPostId: string | null;
   providerUrl: string | null;
+  errorMessage?: string | null;
   impressions: number;
   likes: number;
   comments: number;
@@ -525,10 +526,20 @@ export default function SocialPostsPage() {
                       {post.targets.map((tgt) => (
                         <div
                           key={tgt.id}
-                          className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 text-[11px] text-slate-700"
+                          title={tgt.errorMessage || undefined}
+                          className={`flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] ${
+                            tgt.status === "FAILED"
+                              ? "bg-rose-50 border-rose-200 text-rose-700"
+                              : "bg-slate-50 border-slate-200 text-slate-700"
+                          }`}
                         >
                           {renderProviderLogo(tgt.account.provider)}
                           <span className="font-medium">{tgt.account.name}</span>
+                          {tgt.status === "FAILED" && (
+                            <span className="text-[10px] font-semibold text-rose-600 ml-1">
+                              (Failed{tgt.errorMessage ? `: ${tgt.errorMessage.slice(0, 60)}` : ""})
+                            </span>
+                          )}
                           {tgt.providerUrl && (
                             <a
                               href={tgt.providerUrl}

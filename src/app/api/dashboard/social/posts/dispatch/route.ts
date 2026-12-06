@@ -33,6 +33,8 @@ export async function POST(request: NextRequest) {
     let publishedCount = 0;
 
     for (const post of duePosts) {
+      let postSuccess = 0;
+      let postFailed = 0;
       for (const target of post.targets) {
         const content = target.customContent || post.content;
         const media = target.customMediaUrls.length > 0 ? target.customMediaUrls : post.mediaUrls;
@@ -42,14 +44,17 @@ export async function POST(request: NextRequest) {
           mediaUrls: media,
           account: {
             id: target.account.id,
+            providerAccountId: target.account.providerAccountId,
             provider: target.account.provider as any,
             name: target.account.name,
             handle: target.account.handle,
             accessToken: target.account.accessToken,
+            refreshToken: target.account.refreshToken,
           },
         });
 
         if (res.success) {
+          postSuccess++;
           await prisma.socialPostTarget.update({
             where: { id: target.id },
             data: {
@@ -57,11 +62,10 @@ export async function POST(request: NextRequest) {
               providerPostId: res.providerPostId,
               providerUrl: res.providerUrl,
               publishedAt: new Date(),
-              impressions: Math.floor(Math.random() * 50) + 12,
-              likes: Math.floor(Math.random() * 12) + 2,
             },
           });
         } else {
+          postFailed++;
           await prisma.socialPostTarget.update({
             where: { id: target.id },
             data: {
@@ -72,14 +76,16 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      const finalStatus =
+        postFailed === 0 ? "PUBLISHED" : postSuccess > 0 ? "PARTIALLY_PUBLISHED" : "FAILED";
       await prisma.socialPost.update({
         where: { id: post.id },
         data: {
-          status: "PUBLISHED",
-          publishedAt: new Date(),
+          status: finalStatus,
+          publishedAt: postSuccess > 0 ? new Date() : null,
         },
       });
-      publishedCount++;
+      if (postSuccess > 0) publishedCount++;
     }
 
     return NextResponse.json({

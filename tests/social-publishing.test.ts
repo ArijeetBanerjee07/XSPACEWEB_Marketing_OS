@@ -1,87 +1,52 @@
+import assert from "node:assert";
 import { prisma } from "../src/lib/prisma";
 import { SocialAdapterRegistry } from "../src/lib/social/adapters";
+import { encryptToken, decryptToken } from "../src/lib/crypto";
 
 async function runTest() {
-  console.log("=== Testing Social Publishing Integration ===");
+  console.log("=== Testing Multi-Tenant Social Publishing Integration ===");
 
-  // 1. Get first workspace
+  // 1. Ensure workspace exists
   const workspace = await prisma.workspace.findFirst();
-  if (!workspace) {
-    console.error("No workspace found in database!");
-    process.exit(1);
-  }
+  assert(workspace, "Expected at least one workspace in database");
   console.log(`Using Workspace: ${workspace.name} (${workspace.id})`);
 
-  // 2. Ensure default sandbox accounts exist
-  const providers = ["LINKEDIN", "TWITTER", "FACEBOOK", "INSTAGRAM"] as const;
-  for (const prov of providers) {
-    await prisma.socialAccount.upsert({
-      where: {
-        workspaceId_provider_providerAccountId: {
-          workspaceId: workspace.id,
-          provider: prov,
-          providerAccountId: `test_${prov.toLowerCase()}_1`,
-        },
-      },
-      update: { status: "ACTIVE" },
-      create: {
-        workspaceId: workspace.id,
-        provider: prov,
-        providerAccountId: `test_${prov.toLowerCase()}_1`,
-        name: `NexaReach ${prov}`,
-        handle: `@nexareach_${prov.toLowerCase()}`,
-        avatarUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150",
-        status: "ACTIVE",
-      },
-    });
-  }
+  // 2. Test network rule validation
+  const igMissingMedia = SocialAdapterRegistry.validate("INSTAGRAM", "Hello IG!", []);
+  assert.strictEqual(igMissingMedia.valid, false, "Instagram must require media");
 
-  const accounts = await prisma.socialAccount.findMany({
-    where: { workspaceId: workspace.id },
-  });
-  console.log(`Connected Social Accounts: ${accounts.length}`);
+  const xTooLong = SocialAdapterRegistry.validate("TWITTER", "a".repeat(300), []);
+  assert.strictEqual(xTooLong.valid, false, "X must reject posts over 280 chars");
 
-  // 3. Create a test multi-network post
-  const testPost = await prisma.socialPost.create({
-    data: {
-      workspaceId: workspace.id,
-      title: "Announcing NexaReach 2.0 Omnichannel Social Publishing",
-      content:
-        "Excited to unveil our connected social publishing engine inside NexaReach! One workspace to draft, validate, schedule, and analyze content across LinkedIn, X, Facebook, and Instagram. #MarketingAutomation #GrowthEngine",
-      mediaUrls: [
-        "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&auto=format&fit=crop&q=80",
-      ],
-      status: "SCHEDULED",
-      scheduledAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // tomorrow
-      targets: {
-        create: accounts.map((acc) => ({
-          accountId: acc.id,
-          status: "PENDING",
-        })),
-      },
-    },
-    include: { targets: { include: { account: true } } },
-  });
+  const fbValid = SocialAdapterRegistry.validate("FACEBOOK", "Live Meta update!", []);
+  assert.strictEqual(fbValid.valid, true, "Facebook text post should validate");
+  console.log("  PASS: Network validation rules enforced");
 
-  console.log(`Created Scheduled Post: ${testPost.id} with ${testPost.targets.length} targets`);
-
-  // 4. Test Publishing one target via Adapter Registry
-  const targetToPublish = testPost.targets[0];
-  const publishResult = await SocialAdapterRegistry.publish({
-    content: testPost.content,
-    mediaUrls: testPost.mediaUrls,
+  // 3. Test OAuth token enforcement (must NOT return fake simulated URLs when unauthorized)
+  const unauthResult = await SocialAdapterRegistry.publish({
+    content: "Should not publish without OAuth token",
+    mediaUrls: [],
     account: {
-      id: targetToPublish.account.id,
-      provider: targetToPublish.account.provider as any,
-      name: targetToPublish.account.name,
-      handle: targetToPublish.account.handle,
+      id: "unauth-acc-1",
+      providerAccountId: "fb_page_123",
+      provider: "FACEBOOK",
+      name: "Unlinked Page",
+      accessToken: null,
     },
   });
+  assert.strictEqual(unauthResult.success, false, "Publishing without OAuth token must fail");
+  assert(
+    unauthResult.error?.includes("OAuth"),
+    "Error must instruct user to authorize via OAuth"
+  );
+  console.log("  PASS: OAuth authorization strictly enforced (no fake simulator success)");
 
-  console.log("Adapter Publish Result:", publishResult);
-  if (!publishResult.success) {
-    throw new Error("Adapter failed to publish");
-  }
+  // 4. Test encrypted token roundtrip on SocialAccount
+  const sampleSecret = "EAAG_test_page_token_123456";
+  const encrypted = encryptToken(sampleSecret);
+  assert(encrypted && encrypted.startsWith("enc_v1:"), "Token must be encrypted");
+  assert.strictEqual(decryptToken(encrypted), sampleSecret, "Decrypted token must match");
+  console.log("  PASS: AES-256-GCM token encryption roundtrip verified");
 
   console.log("=== All Social Publishing Tests Passed! ===");
 }

@@ -1,9 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getAuthContext } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Fast2SMSService } from "@/lib/services/fast2sms";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const auth = await getAuthContext();
     if (!auth) {
@@ -13,51 +12,85 @@ export async function GET(req: NextRequest) {
     const workspaceId = auth.workspace.id;
 
     const [
-      wallet,
-      accountCount,
+      activeAccounts,
       templateCount,
+      approvedTemplateCount,
       campaignCount,
       totalMessages,
       deliveredMessages,
+      readMessages,
+      failedMessages,
       recentCampaigns,
     ] = await Promise.all([
-      Fast2SMSService.getWalletBalance(),
-      prisma.whatsAppAccount.count({ where: { workspaceId } }),
+      prisma.whatsAppAccount.findMany({
+        where: { workspaceId, status: "ACTIVE" },
+        orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+        select: {
+          id: true,
+          phoneNumber: true,
+          senderName: true,
+          businessName: true,
+          provider: true,
+          wabaId: true,
+          phoneNumberId: true,
+          qualityRating: true,
+          isDefault: true,
+          status: true,
+        },
+      }),
       prisma.whatsAppTemplate.count({ where: { workspaceId } }),
+      prisma.whatsAppTemplate.count({ where: { workspaceId, status: "APPROVED" } }),
       prisma.whatsAppCampaign.count({ where: { workspaceId } }),
       prisma.whatsAppMessage.count({
         where: { campaign: { workspaceId } },
       }),
       prisma.whatsAppMessage.count({
-        where: { campaign: { workspaceId }, status: "DELIVERED" },
+        where: { campaign: { workspaceId }, status: { in: ["DELIVERED", "READ"] } },
+      }),
+      prisma.whatsAppMessage.count({
+        where: { campaign: { workspaceId }, status: "READ" },
+      }),
+      prisma.whatsAppMessage.count({
+        where: { campaign: { workspaceId }, status: "FAILED" },
       }),
       prisma.whatsAppCampaign.findMany({
         where: { workspaceId },
         orderBy: { createdAt: "desc" },
         take: 5,
         include: {
-          account: true,
+          account: {
+            select: {
+              id: true,
+              phoneNumber: true,
+              senderName: true,
+              provider: true,
+            },
+          },
           template: true,
         },
       }),
     ]);
 
+    const sentOrDelivered = Math.max(0, totalMessages - failedMessages);
     const deliveryRate =
-      totalMessages > 0 ? Math.round((deliveredMessages / totalMessages) * 100) : 100;
+      totalMessages > 0 ? Math.round((sentOrDelivered / totalMessages) * 100) : 100;
 
     return NextResponse.json({
       success: true,
-      wallet: {
-        balance: wallet.wallet,
-        smsCount: wallet.smsCount,
-        isConnected: wallet.return,
+      connection: {
+        isConnected: activeAccounts.length > 0,
+        activeAccount: activeAccounts[0] || null,
+        accountCount: activeAccounts.length,
       },
       stats: {
-        accounts: accountCount,
+        accounts: activeAccounts.length,
         templates: templateCount,
+        approvedTemplates: approvedTemplateCount,
         campaigns: campaignCount,
-        messagesSent: totalMessages,
+        messagesSent: sentOrDelivered,
         deliveredMessages,
+        readMessages,
+        failedMessages,
         deliveryRate,
       },
       recentCampaigns,

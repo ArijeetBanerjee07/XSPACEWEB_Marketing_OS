@@ -42,10 +42,12 @@ export async function POST(
         mediaUrls: targetMedia,
         account: {
           id: target.account.id,
+          providerAccountId: target.account.providerAccountId,
           provider: target.account.provider as SocialProvider,
           name: target.account.name,
           handle: target.account.handle,
           accessToken: target.account.accessToken,
+          refreshToken: target.account.refreshToken,
         },
       });
 
@@ -58,9 +60,6 @@ export async function POST(
             providerPostId: result.providerPostId,
             providerUrl: result.providerUrl,
             publishedAt: new Date(),
-            impressions: Math.floor(Math.random() * 80) + 15,
-            likes: Math.floor(Math.random() * 20) + 2,
-            shares: Math.floor(Math.random() * 5),
           },
         });
       } else {

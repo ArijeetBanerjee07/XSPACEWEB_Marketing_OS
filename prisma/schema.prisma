@@ -117,6 +117,10 @@ model Contact {
   voiceConsentSource String?                 // MANUAL, IMPORT, WEB_FORM, IVR, API
   voiceConsentTimestamp DateTime?
   voiceOptOutTimestamp DateTime?
+  whatsappConsent    String                  @default("PENDING") // PENDING, OPTED_IN, OPTED_OUT
+  whatsappConsentSource String?              // MANUAL, IMPORT, WEB_FORM, KEYWORD_STOP, API
+  whatsappConsentTimestamp DateTime?
+  whatsappOptOutTimestamp DateTime?
   company            String?
   jobTitle           String?
   tags               String[]                @default([])
@@ -1035,10 +1039,18 @@ model SocialPostTarget {
 model WhatsAppAccount {
   id                String             @id @default(uuid())
   workspaceId       String
-  phoneNumber       String             // e.g. "+918292526386"
+  phoneNumber       String             // e.g. "+15551436050"
   senderName        String?            // e.g. "NexaReach Support"
-  provider          String             @default("FAST2SMS") // FAST2SMS, META_CLOUD
-  status            String             @default("ACTIVE") // ACTIVE, PENDING, DISCONNECTED
+  provider          String             @default("META_CLOUD") // META_CLOUD, FAST2SMS
+  wabaId            String?            // Meta WhatsApp Business Account ID
+  phoneNumberId     String?            // Meta Phone Number ID
+  accessToken       String?            // Encrypted Meta Cloud API / System User token
+  tokenExpiresAt    DateTime?
+  businessName      String?
+  qualityRating     String?            // GREEN, YELLOW, RED
+  connectionMethod  String             @default("MANUAL") // EMBEDDED_SIGNUP, OAUTH, MANUAL
+  isDefault         Boolean            @default(false)
+  status            String             @default("ACTIVE") // ACTIVE, PENDING, DISCONNECTED, ERROR
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
@@ -1048,21 +1060,30 @@ model WhatsAppAccount {
 
   @@unique([workspaceId, phoneNumber])
   @@index([workspaceId])
+  @@index([phoneNumberId])
   @@map("whatsapp_accounts")
 }
 
 model WhatsAppTemplate {
-  id           String           @id @default(uuid())
-  workspaceId  String
-  accountId    String?
-  name         String           // template name e.g. "welcome_offer"
-  fast2smsId   Int?             // Fast2SMS message_id / template ID
-  category     String           @default("MARKETING") // MARKETING, UTILITY, AUTHENTICATION
-  body         String           // Body text with {{1}}, {{2}} or {{name}}
-  sampleValues String[]         @default([]) // e.g. ["John", "20% OFF"]
-  status       String           @default("APPROVED") // APPROVED, PENDING, REJECTED
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id                 String           @id @default(uuid())
+  workspaceId        String
+  accountId          String?
+  name               String           // template name e.g. "welcome_offer"
+  providerTemplateId String?          // Meta template ID
+  fast2smsId         Int?             // Legacy Fast2SMS template ID
+  category           String           @default("MARKETING") // MARKETING, UTILITY, AUTHENTICATION
+  language           String           @default("en_US")
+  headerType         String?          @default("NONE") // NONE, TEXT, IMAGE, VIDEO, DOCUMENT
+  headerText         String?
+  headerMediaUrl     String?
+  body               String           // Body text with {{1}}, {{2}}
+  footerText         String?
+  buttons            Json?            // Array of CTA / Quick Reply buttons
+  sampleValues       String[]         @default([]) // e.g. ["John", "20% OFF"]
+  status             String           @default("DRAFT") // DRAFT, PENDING, APPROVED, REJECTED, PAUSED
+  rejectionReason    String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
   workspace    Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   account      WhatsAppAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
@@ -1079,12 +1100,15 @@ model WhatsAppCampaign {
   accountId       String?
   templateId      String?
   name            String
-  status          String            @default("DRAFT") // DRAFT, SCHEDULED, SENDING, SENT, FAILED
+  mode            String            @default("TEMPLATE") // TEMPLATE, TEXT
+  bodyPreview     String?
+  status          String            @default("DRAFT") // DRAFT, SCHEDULED, SENDING, SENT, PARTIAL, FAILED
   scheduledAt     DateTime?
   sentAt          DateTime?
   totalRecipients Int               @default(0)
   sentCount       Int               @default(0)
   deliveredCount  Int               @default(0)
+  readCount       Int               @default(0)
   failedCount     Int               @default(0)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
@@ -1102,6 +1126,7 @@ model WhatsAppCampaign {
 model WhatsAppMessage {
   id                String            @id @default(uuid())
   campaignId        String
+  contactId         String?
   phone             String
   contactName       String?
   variables         String[]          @default([])
@@ -1109,12 +1134,15 @@ model WhatsAppMessage {
   providerMessageId String?
   errorMessage      String?
   sentAt            DateTime?
+  deliveredAt       DateTime?
+  readAt            DateTime?
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
   campaign          WhatsAppCampaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   @@index([campaignId])
+  @@index([providerMessageId])
   @@index([status])
   @@map("whatsapp_messages")
 }

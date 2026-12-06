@@ -64,11 +64,15 @@ export default function SocialComposerPage() {
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("10:00");
 
-  // Active preview network
-  const [previewNetwork, setPreviewNetwork] = useState<SocialProvider>("TWITTER");
+  // Active preview network (LinkedIn & Twitter are currently Coming Soon)
+  const [previewNetwork, setPreviewNetwork] = useState<SocialProvider>("FACEBOOK");
+
+  const isProviderComingSoon = (provider: SocialProvider) =>
+    provider === "LINKEDIN" || provider === "TWITTER";
 
   // Submitting
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [notice, setNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const showNotice = (type: "success" | "error", message: string) => {
@@ -84,8 +88,12 @@ export default function SocialComposerPage() {
         const json = await res.json();
         if (res.ok && json.data) {
           setAccounts(json.data);
-          if (json.data.length > 0) {
-            setSelectedAccountIds(json.data.map((a: SocialAccount) => a.id));
+          const liveAccounts = (json.data as SocialAccount[]).filter(
+            (a) => !isProviderComingSoon(a.provider)
+          );
+          if (liveAccounts.length > 0) {
+            setSelectedAccountIds(liveAccounts.map((a) => a.id));
+            setPreviewNetwork(liveAccounts[0].provider);
           }
         }
       } catch (e) {
@@ -98,6 +106,10 @@ export default function SocialComposerPage() {
   }, []);
 
   const toggleAccount = (id: string) => {
+    const target = accounts.find((a) => a.id === id);
+    if (target && isProviderComingSoon(target.provider)) {
+      return;
+    }
     if (selectedAccountIds.includes(id)) {
       setSelectedAccountIds(selectedAccountIds.filter((x) => x !== id));
     } else {
@@ -113,6 +125,29 @@ export default function SocialComposerPage() {
 
   const handleRemoveMedia = (index: number) => {
     setMediaUrls(mediaUrls.filter((_, i) => i !== index));
+  };
+
+  const handleUploadImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingMedia(true);
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("folder", "social");
+      const res = await fetch("/api/upload/image", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok || !json.url) {
+        throw new Error(json.error || "Image upload failed");
+      }
+      setMediaUrls((prev) => [...prev, json.url]);
+      showNotice("success", "Image uploaded to public CDN and ready for Facebook & Instagram!");
+    } catch (err: any) {
+      showNotice("error", err.message || "Failed to upload image");
+    } finally {
+      setUploadingMedia(false);
+      e.target.value = "";
+    }
   };
 
   const selectedAccounts = accounts.filter((a) => selectedAccountIds.includes(a.id));
@@ -220,16 +255,26 @@ export default function SocialComposerPage() {
 
       const json = await res.json();
       if (res.ok) {
-        showNotice(
-          "success",
-          publishNow
-            ? "Post published successfully across selected networks!"
-            : action === "schedule"
-            ? "Post scheduled successfully in Content Calendar!"
-            : action === "approval"
-            ? "Post submitted for reviewer approval!"
-            : "Draft saved!"
-        );
+        const postData = json.data;
+        if (publishNow && postData?.status === "FAILED") {
+          const firstErr = postData.targets?.find((t: any) => t.errorMessage)?.errorMessage;
+          showNotice("error", firstErr || "Publishing failed on target network(s).");
+          return;
+        }
+        if (publishNow && postData?.status === "PARTIALLY_PUBLISHED") {
+          showNotice("error", "Some target networks published, while others failed. Check Posts view for details.");
+        } else {
+          showNotice(
+            "success",
+            publishNow
+              ? "Post published live across selected networks!"
+              : action === "schedule"
+              ? "Post scheduled successfully in Content Calendar!"
+              : action === "approval"
+              ? "Post submitted for reviewer approval!"
+              : "Draft saved!"
+          );
+        }
         setTimeout(() => {
           router.push("/dashboard/social/posts");
         }, 1200);
@@ -333,33 +378,37 @@ export default function SocialComposerPage() {
                   href="/dashboard/social/accounts"
                   className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-medium"
                 >
-                  Connect Demo Profiles
+                  Connect via OAuth
                 </Link>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {accounts.map((acc) => {
-                  const isSelected = selectedAccountIds.includes(acc.id);
+                  const comingSoon = isProviderComingSoon(acc.provider);
+                  const isSelected = !comingSoon && selectedAccountIds.includes(acc.id);
                   return (
                     <button
                       type="button"
                       key={acc.id}
+                      disabled={comingSoon}
                       onClick={() => toggleAccount(acc.id)}
-                      className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-xs"
-                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                      className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all ${
+                        comingSoon
+                          ? "bg-slate-50 border-slate-200 text-slate-400 opacity-70 cursor-not-allowed"
+                          : isSelected
+                          ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-xs cursor-pointer"
+                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
                       }`}
                     >
                       <div className="p-1 rounded-md bg-white border border-slate-200 shrink-0">
                         {renderOfficialLogo(acc.provider, "h-4 w-4")}
                       </div>
-                      <div className="truncate">
+                      <div className="truncate flex-1">
                         <div className="text-[11px] font-semibold truncate leading-tight">
                           {acc.name}
                         </div>
                         <div className="text-[9px] text-slate-400 truncate uppercase">
-                          {acc.provider}
+                          {comingSoon ? `${acc.provider} • Coming Soon` : acc.provider}
                         </div>
                       </div>
                     </button>
@@ -525,21 +574,31 @@ export default function SocialComposerPage() {
               Media Attachments ({mediaUrls.length})
             </label>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="url"
                 value={newMediaInput}
                 onChange={(e) => setNewMediaInput(e.target.value)}
-                placeholder="Paste image URL (https://...)"
-                className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-xs"
+                placeholder="Paste public HTTPS image URL (https://...)"
+                className="flex-1 min-w-[180px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-xs"
               />
               <button
                 type="button"
                 onClick={handleAddMedia}
                 className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 shadow-xs cursor-pointer"
               >
-                Add Media
+                Add URL
               </button>
+              <label className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 shadow-xs cursor-pointer">
+                <span>{uploadingMedia ? "Uploading..." : "Upload Image"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingMedia}
+                  onChange={handleUploadImageFile}
+                  className="hidden"
+                />
+              </label>
             </div>
 
             {mediaUrls.length > 0 && (
@@ -668,18 +727,24 @@ export default function SocialComposerPage() {
 
               {/* Preview Network Selector with Official Logos */}
               <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-2xs">
-                {(["TWITTER", "LINKEDIN", "INSTAGRAM", "FACEBOOK"] as const).map((net) => {
+                {(["FACEBOOK", "INSTAGRAM", "LINKEDIN", "TWITTER"] as const).map((net) => {
+                  const comingSoon = isProviderComingSoon(net);
                   return (
                     <button
                       key={net}
                       type="button"
-                      onClick={() => setPreviewNetwork(net)}
-                      className={`p-1.5 rounded transition-all cursor-pointer ${
-                        previewNetwork === net
-                          ? "bg-blue-50 border border-blue-200 shadow-2xs"
-                          : "hover:bg-slate-50"
+                      disabled={comingSoon}
+                      onClick={() => {
+                        if (!comingSoon) setPreviewNetwork(net);
+                      }}
+                      className={`p-1.5 rounded transition-all ${
+                        comingSoon
+                          ? "opacity-40 cursor-not-allowed"
+                          : previewNetwork === net
+                          ? "bg-blue-50 border border-blue-200 shadow-2xs cursor-pointer"
+                          : "hover:bg-slate-50 cursor-pointer"
                       }`}
-                      title={net}
+                      title={comingSoon ? `${net} (Coming Soon)` : net}
                     >
                       {renderOfficialLogo(net, "h-4 w-4")}
                     </button>

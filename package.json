@@ -26,7 +26,8 @@
     "test:voice-reports": "tsx tests/voice-reports-settings.test.ts",
     "test:voice-all": "tsx tests/voice-campaigns.test.ts && tsx tests/voice-audience-compliance.test.ts && tsx tests/voice-templates.test.ts && tsx tests/voice-reports-settings.test.ts",
     "test:social": "tsx tests/social-publishing.test.ts",
-    "test:all": "tsx tests/phase2-single-verification.test.ts && tsx tests/phase3-bulk-verification.test.ts && tsx tests/phase5-suppression-list.test.ts && tsx tests/email-templates.test.ts && tsx tests/deliverability.test.ts && tsx tests/sms-campaigns.test.ts && tsx tests/sms-audience-compliance.test.ts && tsx tests/sms-templates.test.ts && tsx tests/sms-reports.test.ts && tsx tests/sms-settings.test.ts && tsx tests/voice-campaigns.test.ts && tsx tests/voice-audience-compliance.test.ts && tsx tests/voice-templates.test.ts && tsx tests/voice-reports-settings.test.ts && tsx tests/social-publishing.test.ts",
+    "test:whatsapp": "tsx tests/whatsapp-meta.test.ts",
+    "test:all": "tsx tests/phase2-single-verification.test.ts && tsx tests/phase3-bulk-verification.test.ts && tsx tests/phase5-suppression-list.test.ts && tsx tests/email-templates.test.ts && tsx tests/deliverability.test.ts && tsx tests/sms-campaigns.test.ts && tsx tests/sms-audience-compliance.test.ts && tsx tests/sms-templates.test.ts && tsx tests/sms-reports.test.ts && tsx tests/sms-settings.test.ts && tsx tests/voice-campaigns.test.ts && tsx tests/voice-audience-compliance.test.ts && tsx tests/voice-templates.test.ts && tsx tests/voice-reports-settings.test.ts && tsx tests/social-publishing.test.ts && tsx tests/whatsapp-meta.test.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -46,7 +47,7 @@
     "libphonenumber-js": "^1.13.15",
     "lucide-react": "^1.55.0",
     "motion": "^14.1.0",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "pg": "^8.23.1",
     "postcss": "^8.5.29",
     "prisma": "^7.10.0",
@@ -63,7 +64,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
