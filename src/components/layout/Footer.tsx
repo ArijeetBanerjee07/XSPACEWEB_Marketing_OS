@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Send, CheckCircle2 } from "lucide-react";
+import { Send, CheckCircle2 } from "lucide-react";
 
 export function Footer() {
   return (
@@ -75,13 +75,11 @@ export function Footer() {
               Platform
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-600">
-              <li><a href="#overview" className="hover:text-[#061124] transition-colors">Workspace Overview</a></li>
-              <li><a href="#features" className="hover:text-[#061124] transition-colors">WhatsApp Cloud API</a></li>
-              <li><a href="#features" className="hover:text-[#061124] transition-colors">Meta Social Publishing</a></li>
-              <li><a href="#deliverability" className="hover:text-[#061124] transition-colors">Email Verification</a></li>
-              <li><a href="#features" className="hover:text-[#061124] transition-colors">Email Campaigns</a></li>
-              <li><a href="#features" className="hover:text-[#061124] transition-colors">Domain Enrichment</a></li>
-              <li><a href="#features" className="hover:text-[#061124] transition-colors">Analytics &amp; Reports</a></li>
+              <li><Link href="/features" className="hover:text-[#061124] transition-colors">Workspace Overview</Link></li>
+              <li><Link href="/features#whatsapp" className="hover:text-[#061124] transition-colors">WhatsApp Cloud API</Link></li>
+              <li><Link href="/features#email" className="hover:text-[#061124] transition-colors">Email Verification</Link></li>
+              <li><Link href="/features#lead-intelligence" className="hover:text-[#061124] transition-colors">Domain Enrichment</Link></li>
+              <li><Link href="/features#analytics" className="hover:text-[#061124] transition-colors">Analytics &amp; Reports</Link></li>
             </ul>
           </div>
 
@@ -91,11 +89,9 @@ export function Footer() {
               Company
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-600">
-              <li><a href="#overview" className="hover:text-[#061124] transition-colors">About Us</a></li>
-              <li><a href="#how-it-works" className="hover:text-[#061124] transition-colors">How It Works</a></li>
-              <li><a href="#pricing" className="hover:text-[#061124] transition-colors">Pricing Plans</a></li>
-              <li><a href="#faqs" className="hover:text-[#061124] transition-colors">Help Center</a></li>
-              <li><a href="#contact" className="hover:text-[#061124] transition-colors">Contact Sales</a></li>
+              <li><Link href="/about" className="hover:text-[#061124] transition-colors">About Us</Link></li>
+              <li><Link href="/pricing" className="hover:text-[#061124] transition-colors">Pricing Plans</Link></li>
+              <li><Link href="/contact" className="hover:text-[#061124] transition-colors">Contact Us</Link></li>
             </ul>
           </div>
 
@@ -105,15 +101,10 @@ export function Footer() {
               Resources &amp; Legal
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-600">
-              <li><a href="#blog" className="hover:text-[#061124] transition-colors">Growth Blog</a></li>
-              <li><a href="#faqs" className="hover:text-[#061124] transition-colors">FAQs</a></li>
-              <li>
-                <Link href="/login" className="hover:text-[#061124] transition-colors inline-flex items-center gap-1">
-                  Dashboard Login <ArrowUpRight className="w-3 h-3 text-slate-400" />
-                </Link>
-              </li>
-              <li><a href="#" className="hover:text-[#061124] transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-[#061124] transition-colors">Terms of Service</a></li>
+              <li><Link href="/terms" className="hover:text-[#061124] transition-colors">Terms &amp; Conditions</Link></li>
+              <li><Link href="/privacy-policy" className="hover:text-[#061124] transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/cookie-policy" className="hover:text-[#061124] transition-colors">Cookie Policy</Link></li>
+              <li><Link href="/security-policy" className="hover:text-[#061124] transition-colors">Security Policy</Link></li>
             </ul>
           </div>
         </div>
@@ -123,13 +114,6 @@ export function Footer() {
           <p>
             © 2026 GotYourSocials. Marketing Without Multitasking. All rights reserved.
           </p>
-
-          <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-[#061124] transition-colors">Privacy</a>
-            <a href="#" className="hover:text-[#061124] transition-colors">Terms</a>
-            <a href="#" className="hover:text-[#061124] transition-colors">Security</a>
-            <a href="#contact" className="hover:text-[#061124] transition-colors">Contact</a>
-          </div>
         </div>
 
         {/* Clean Subtle Watermark */}

@@ -8,7 +8,12 @@ import { pricingPlans } from "@/data/site-content";
 import { GradientBadge } from "@/components/ui/GradientBadge";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
-export function Pricing() {
+export function Pricing({
+  isPageTop = false,
+}: {
+  defaultShowComparison?: boolean;
+  isPageTop?: boolean;
+}) {
   const [selectedId, setSelectedId] = useState<string>("growth");
   const [isYearly, setIsYearly] = useState<boolean>(false);
 
@@ -20,7 +25,11 @@ export function Pricing() {
   return (
     <section
       id="pricing"
-      className="relative py-20 md:py-28 bg-[#FAF9FC] text-[#061124] border-t border-slate-200/80 overflow-hidden"
+      className={`relative ${
+        isPageTop
+          ? "pt-28 sm:pt-36 pb-20 md:pb-28"
+          : "py-20 md:py-28 border-t border-slate-200/80"
+      } bg-[#FAF9FC] text-[#061124] overflow-hidden`}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-8">
         {/* Clean Editorial Header + Compact Billing Switcher */}
