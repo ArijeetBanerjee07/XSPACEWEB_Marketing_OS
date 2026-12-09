@@ -66,6 +66,7 @@ export function Hero({
           mouseStrength={1}
           mouseRadius={0.25}
           flipOnClick={true}
+          dpr={1.25}
           {...mosaicProps}
         />
         {/* Subtle bottom-left contrast scrim so white copy remains crisp without blocking cursor clicks */}

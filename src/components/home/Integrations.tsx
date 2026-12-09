@@ -66,6 +66,8 @@ export function Integrations() {
                     <img
                       src={tool.logo}
                       alt={tool.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain"
                     />
                   </div>

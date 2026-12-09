@@ -598,14 +598,16 @@ const PatternWaves = ({
         magFilter: gl.NEAREST,
       });
 
+    const gl2 = gl as unknown as WebGL2RenderingContext;
+
     const rippleTargetFor = (w: number, h: number) =>
       new RenderTarget(gl, {
         width: w,
         height: h,
         depth: false,
-        type: gl.HALF_FLOAT,
+        type: gl2.HALF_FLOAT,
         format: gl.RGBA,
-        internalFormat: gl.RGBA16F,
+        internalFormat: gl2.RGBA16F,
         minFilter: gl.LINEAR,
         magFilter: gl.LINEAR,
       });

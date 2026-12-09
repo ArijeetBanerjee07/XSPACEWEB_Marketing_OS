@@ -25,6 +25,8 @@ export function SocialProof() {
                 <img
                   src={item.logo}
                   alt={item.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain"
                 />
               </div>

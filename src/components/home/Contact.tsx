@@ -82,7 +82,7 @@ export function Contact() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5">
                     <div className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-2 shrink-0">
-                      <img src={item.logo} alt={item.title} className="w-full h-full object-contain" />
+                      <img src={item.logo} alt={item.title} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2 mb-1">

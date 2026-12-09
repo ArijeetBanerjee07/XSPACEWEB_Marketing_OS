@@ -53,6 +53,8 @@ export function Footer() {
               <img
                 src="/brand/logo-tagline.png"
                 alt="GotYourSocials — Marketing Without Multitasking"
+                loading="lazy"
+                decoding="async"
                 className="h-11 sm:h-12 w-auto object-contain"
               />
             </Link>

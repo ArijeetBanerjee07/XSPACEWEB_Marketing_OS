@@ -58,6 +58,8 @@ function BrandHubTile({ size = 84, radius = 24 }: { size?: number; radius?: numb
       <img
         src="/brand/logo-mark-white.png"
         alt="GotYourSocials"
+        loading="lazy"
+        decoding="async"
         className="w-[54%] h-[54%] object-contain"
       />
     </div>
@@ -105,7 +107,7 @@ function ConnectArt() {
                 style={{ width: TILE_SIZE, height: TILE_SIZE }}
                 title={tile.name}
               >
-                <img src={tile.logo} alt={tile.name} className="w-7 h-7 object-contain" />
+                <img src={tile.logo} alt={tile.name} loading="lazy" decoding="async" className="w-7 h-7 object-contain" />
               </div>
             ))}
           </div>
@@ -367,7 +369,7 @@ function VerifiedContactsArt({ seen }: { seen: boolean }) {
                 animation: `gys-float ${coin.d}s ease-in-out ${-i * 0.7}s infinite`,
               }}
             >
-              <img src={coin.logo} alt="" className="w-full h-full object-contain" aria-hidden />
+              <img src={coin.logo} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" aria-hidden />
             </div>
           </div>
         ))}
