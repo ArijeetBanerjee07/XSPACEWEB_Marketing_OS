@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Sparkles, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { motion } from "motion/react";
@@ -10,7 +10,8 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 interface AnimatedBeamProps {
   containerRef: React.RefObject<HTMLElement | null>;
-  fromRef: React.RefObject<HTMLElement | null>;
+  fromRefs: React.RefObject<Array<HTMLButtonElement | null>>;
+  fromIndex: number;
   toRef: React.RefObject<HTMLElement | null>;
   curvature?: number;
   reverse?: boolean;
@@ -23,7 +24,8 @@ interface AnimatedBeamProps {
 
 function AnimatedBeam({
   containerRef,
-  fromRef,
+  fromRefs,
+  fromIndex,
   toRef,
   curvature = 0,
   reverse = false,
@@ -38,31 +40,32 @@ function AnimatedBeam({
   const [dims, setDims] = useState({ width: 0, height: 0 });
   const [coords, setCoords] = useState({ x1: "0%", y1: "0%", x2: "100%", y2: "0%" });
 
-  const updatePath = useCallback(() => {
-    if (!containerRef.current || !fromRef.current || !toRef.current) return;
-    const cRect = containerRef.current.getBoundingClientRect();
-    const aRect = fromRef.current.getBoundingClientRect();
-    const bRect = toRef.current.getBoundingClientRect();
-
-    setDims({ width: cRect.width, height: cRect.height });
-
-    const startX = aRect.left - cRect.left + aRect.width / 2;
-    const startY = aRect.top - cRect.top + aRect.height / 2;
-    const endX = bRect.left - cRect.left + bRect.width / 2;
-    const endY = bRect.top - cRect.top + bRect.height / 2;
-
-    const controlX = (startX + endX) / 2;
-    const controlY = (startY + endY) / 2 - curvature;
-    setPathD(`M ${startX},${startY} Q ${controlX},${controlY} ${endX},${endY}`);
-    setCoords({
-      x1: `${startX}px`,
-      y1: `${startY}px`,
-      x2: `${endX}px`,
-      y2: `${endY}px`,
-    });
-  }, [containerRef, fromRef, toRef, curvature]);
-
   useEffect(() => {
+    const updatePath = () => {
+      const fromEl = fromRefs.current?.[fromIndex];
+      if (!containerRef.current || !fromEl || !toRef.current) return;
+      const cRect = containerRef.current.getBoundingClientRect();
+      const aRect = fromEl.getBoundingClientRect();
+      const bRect = toRef.current.getBoundingClientRect();
+
+      setDims({ width: cRect.width, height: cRect.height });
+
+      const startX = aRect.left - cRect.left + aRect.width / 2;
+      const startY = aRect.top - cRect.top + aRect.height / 2;
+      const endX = bRect.left - cRect.left + bRect.width / 2;
+      const endY = bRect.top - cRect.top + bRect.height / 2;
+
+      const controlX = (startX + endX) / 2;
+      const controlY = (startY + endY) / 2 - curvature;
+      setPathD(`M ${startX},${startY} Q ${controlX},${controlY} ${endX},${endY}`);
+      setCoords({
+        x1: `${startX}px`,
+        y1: `${startY}px`,
+        x2: `${endX}px`,
+        y2: `${endY}px`,
+      });
+    };
+
     updatePath();
     const ro = new ResizeObserver(updatePath);
     if (containerRef.current) ro.observe(containerRef.current);
@@ -71,7 +74,7 @@ function AnimatedBeam({
       ro.disconnect();
       window.removeEventListener("resize", updatePath);
     };
-  }, [updatePath, containerRef]);
+  }, [containerRef, fromRefs, fromIndex, toRef, curvature]);
 
   return (
     <svg
@@ -226,7 +229,7 @@ export function Integrations() {
                   ref={centerRef}
                   className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-[#061124] border border-white/15 shadow-2xl shadow-[#B91C54]/20 flex flex-col items-center justify-center p-4"
                 >
-                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#B91C54] to-[#F97316] p-2 mb-1.5 shadow-inner">
+                  <div className="w-11 h-11 rounded-2xl bg-white p-2 mb-1.5 shadow-inner">
                     <img
                       src="/brand/logo-mark.png"
                       alt="GotYourSocials Core"
@@ -298,7 +301,8 @@ export function Integrations() {
                 <AnimatedBeam
                   key={tool.name}
                   containerRef={containerRef}
-                  fromRef={{ current: nodeRefs.current[i] }}
+                  fromRefs={nodeRefs}
+                  fromIndex={i}
                   toRef={centerRef}
                   curvature={curvatures[i]}
                   reverse={i >= 4}

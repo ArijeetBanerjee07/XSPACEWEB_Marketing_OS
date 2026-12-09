@@ -138,11 +138,11 @@ export function Testimonials() {
                       className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border border-slate-200 shrink-0 shadow-xs"
                     />
                   ) : (
-                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#061124] via-[#B91C54] to-[#F97316] flex flex-col items-center justify-center text-white shrink-0 shadow-md border border-white/20">
-                      <span className="text-2xl font-black tracking-tight">
+                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#FFF0F5] via-[#FCE7F3] to-[#FFEDE4] border border-pink-200/80 flex flex-col items-center justify-center shrink-0 shadow-xs">
+                      <span className="text-2xl font-black tracking-tight text-[#9D174D]">
                         {current.avatarText}
                       </span>
-                      <span className="text-[9px] font-semibold uppercase tracking-wider text-white/80 mt-1">
+                      <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-600 mt-1">
                         Founder &amp; CEO
                       </span>
                     </div>
@@ -150,19 +150,19 @@ export function Testimonials() {
                 </div>
               </div>
 
-              {/* Right Column: 3 Stacked Impact Cards (Crimson, Blush, Crisp White) */}
+              {/* Right Column: 3 Stacked Soft Pastel Impact Cards */}
               <div className="lg:col-span-5 flex flex-col gap-3.5 text-left">
-                <div className="flex-1 rounded-3xl bg-[#B91C54] text-white p-6 flex flex-col justify-center shadow-md">
-                  <div className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                <div className="flex-1 rounded-3xl bg-[#FDEBF2] border border-pink-200/70 p-6 flex flex-col justify-center">
+                  <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#9D174D]">
                     {current.stats[0].value}
                   </div>
-                  <div className="text-xs text-pink-100 font-medium mt-1">
+                  <div className="text-xs text-slate-600 font-medium mt-1">
                     {current.stats[0].label}
                   </div>
                 </div>
 
-                <div className="flex-1 rounded-3xl bg-[#FDF2F6] border border-pink-200/70 text-[#061124] p-6 flex flex-col justify-center">
-                  <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#B91C54]">
+                <div className="flex-1 rounded-3xl bg-[#FFF4EE] border border-orange-200/60 p-6 flex flex-col justify-center">
+                  <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#C2410C]">
                     {current.stats[1].value}
                   </div>
                   <div className="text-xs text-slate-600 font-medium mt-1">
@@ -189,11 +189,10 @@ export function Testimonials() {
                 key={story.id}
                 type="button"
                 onClick={() => setActiveIdx(idx)}
-                className={`px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-                  activeIdx === idx
-                    ? "bg-[#061124] text-white border-[#061124] shadow-sm"
-                    : "bg-white text-slate-600 border-slate-200 hover:border-[#B91C54]/50 hover:text-[#B91C54]"
-                }`}
+                className={`px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${activeIdx === idx
+                  ? "bg-[#061124] text-white border-[#061124] shadow-sm"
+                  : "bg-white text-slate-600 border-slate-200 hover:border-[#B91C54]/50 hover:text-[#B91C54]"
+                  }`}
               >
                 {story.brandLabel} • {story.author}
               </button>

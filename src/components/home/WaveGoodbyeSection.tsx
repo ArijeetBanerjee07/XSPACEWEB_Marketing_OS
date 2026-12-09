@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, Zap, Layers, Award } from "lucide-react";
+import { motion } from "motion/react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 const WAVE_WORDS = [
@@ -42,19 +43,14 @@ export function WaveGoodbyeSection() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setActiveWordIdx((prev) => (prev + 1) % WAVE_WORDS.length);
-    }, 2400);
+    }, 1300);
     return () => window.clearInterval(timer);
   }, []);
-
-  const getWordAtOffset = (offset: number) => {
-    const index = (activeWordIdx + offset + WAVE_WORDS.length) % WAVE_WORDS.length;
-    return { word: WAVE_WORDS[index], index };
-  };
 
   return (
     <section className="relative py-20 md:py-28 bg-[#FAF9FC] border-t border-slate-200/80 overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-8">
-        {/* Top Row: "Wave goodbye to" + Vertical Rotating Word Wheel (Cheerio pattern) */}
+        {/* Top Row: "Wave goodbye to" + Smooth Fast Vertical Drum Wheel */}
         <ScrollReveal className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10 py-6">
           <div className="relative flex items-center gap-3 shrink-0">
             {/* Subtle Burst Accent Left of "Wave" */}
@@ -94,27 +90,49 @@ export function WaveGoodbyeSection() {
             </svg>
           </div>
 
-          {/* Vertical Fade Wheel */}
-          <div className="relative h-56 flex flex-col justify-center items-center md:items-start text-center md:text-left [mask-image:linear-gradient(to_bottom,transparent_0%,black_28%,black_72%,transparent_100%)] select-none">
-            {([-2, -1, 0, 1, 2] as const).map((offset) => {
-              const { word, index } = getWordAtOffset(offset);
-              const isCenter = offset === 0;
-              const isNear = Math.abs(offset) === 1;
+          {/* Continuous GPU-Composited Vertical Drum Wheel */}
+          <div className="relative w-full max-w-md h-56 flex items-center justify-center md:justify-start [mask-image:linear-gradient(to_bottom,transparent_0%,black_24%,black_76%,transparent_100%)] select-none overflow-hidden">
+            {WAVE_WORDS.map((word, index) => {
+              // Signed circular slot offset in [-2, -1, 0, 1, 2, 3]
+              const rawOffset = (index - activeWordIdx + WAVE_WORDS.length + 2) % WAVE_WORDS.length - 2;
+              const isCenter = rawOffset === 0;
+              const isNear = Math.abs(rawOffset) === 1;
+              const isOuter = Math.abs(rawOffset) === 2;
+              const isHiddenWrap = rawOffset === 3;
+
+              const targetY = rawOffset * 44;
+              const targetOpacity = isHiddenWrap ? 0 : isCenter ? 1 : isNear ? 0.52 : 0.22;
+              const targetScale = isCenter ? 1 : isNear ? 0.88 : 0.78;
+
               return (
-                <button
-                  key={`${offset}-${index}`}
+                <motion.button
+                  key={word}
                   type="button"
+                  initial={false}
+                  animate={{
+                    y: targetY,
+                    opacity: targetOpacity,
+                    scale: targetScale,
+                  }}
+                  transition={
+                    isHiddenWrap
+                      ? { duration: 0 }
+                      : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+                  }
                   onClick={() => setActiveWordIdx(index)}
-                  className={`block transition-all duration-300 cursor-pointer leading-tight py-1 ${
+                  style={{ originX: 0 }}
+                  className={`absolute left-0 right-0 md:right-auto text-center md:text-left whitespace-nowrap cursor-pointer leading-tight ${
                     isCenter
-                      ? "text-2xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-gradient-brand scale-100"
+                      ? "text-2xl sm:text-4xl lg:text-[2.5rem] font-extrabold text-gradient-brand z-20"
                       : isNear
-                        ? "text-xl sm:text-3xl font-bold text-slate-400/90 hover:text-slate-600"
-                        : "text-lg sm:text-2xl font-bold text-slate-300/80"
+                        ? "text-xl sm:text-3xl font-bold text-slate-600 hover:text-slate-900 z-10"
+                        : isOuter
+                          ? "text-lg sm:text-2xl font-bold text-slate-400 z-0"
+                          : "pointer-events-none text-lg sm:text-2xl font-bold text-slate-300 z-0"
                   }`}
                 >
                   {word}
-                </button>
+                </motion.button>
               );
             })}
           </div>

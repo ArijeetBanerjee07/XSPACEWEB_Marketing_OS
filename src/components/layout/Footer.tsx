@@ -117,8 +117,8 @@ export function Footer() {
         </div>
 
         {/* Clean Subtle Watermark */}
-        <div className="text-center select-none pointer-events-none mt-2 overflow-hidden">
-          <span className="text-[10vw] font-black leading-none tracking-tighter text-[#061124]/[0.035] block uppercase whitespace-nowrap">
+        <div className="text-center select-none pointer-events-none mt-2">
+          <span className="text-[clamp(2rem,8.2vw,7.2rem)] font-black leading-none tracking-tight text-[#061124]/[0.035] block uppercase whitespace-nowrap">
             GotYourSocials
           </span>
         </div>

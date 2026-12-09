@@ -20,6 +20,22 @@ interface ChannelLayer {
 
 const CHANNEL_LAYERS: ChannelLayer[] = [
   {
+    id: "leads",
+    label: "Lead Finder & Enrichment",
+    logo: "/logos/meta.svg",
+    title: "Discover businesses & enrich domains in one workspace.",
+    description:
+      "Search via Google Places or $0 OpenStreetMap, scan public contact pages for emails, normalize E.164 phone numbers, and import safely into Contacts.",
+    bullets: [
+      "Hybrid Google Places + $0 OpenStreetMap engine",
+      "Website contact scanner & MX validation",
+      "Duplicate detection & PENDING opt-in tagging",
+    ],
+    badge: "Hybrid Engine",
+    ctaHref: "/dashboard/lead-finder",
+    ctaLabel: "Try Lead Finder",
+  },
+  {
     id: "whatsapp",
     label: "WhatsApp Cloud API",
     logo: "/logos/whatsapp.svg",
@@ -66,22 +82,6 @@ const CHANNEL_LAYERS: ChannelLayer[] = [
     badge: "Meta OAuth 2.0",
     ctaHref: "/dashboard/social/composer",
     ctaLabel: "Open Post Composer",
-  },
-  {
-    id: "leads",
-    label: "Lead Finder & Enrichment",
-    logo: "/logos/meta.svg",
-    title: "Discover businesses & enrich domains in one workspace.",
-    description:
-      "Search via Google Places or $0 OpenStreetMap, scan public contact pages for emails, normalize E.164 phone numbers, and import safely into Contacts.",
-    bullets: [
-      "Hybrid Google Places + $0 OpenStreetMap engine",
-      "Website contact scanner & MX validation",
-      "Duplicate detection & PENDING opt-in tagging",
-    ],
-    badge: "Hybrid Engine",
-    ctaHref: "/dashboard/lead-finder",
-    ctaLabel: "Try Lead Finder",
   },
 ];
 
