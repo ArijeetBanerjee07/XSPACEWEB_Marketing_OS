@@ -40,7 +40,7 @@ export function DashboardLayoutClient({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row antialiased text-slate-900">
+    <div className="min-h-screen bg-[#F8F7FA] flex flex-col md:flex-row antialiased text-slate-900">
       {/* Sidebar (Fixed on desktop, drawer on mobile) */}
       <Sidebar
         user={user}

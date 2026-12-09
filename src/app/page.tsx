@@ -2,25 +2,23 @@ import dynamic from "next/dynamic";
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { Hero } from "@/components/home/Hero";
+import { DashboardScrollShowcase } from "@/components/home/DashboardScrollShowcase";
 import { SocialProof } from "@/components/home/SocialProof";
 
 const ProductOverview = dynamic(() =>
   import("@/components/home/ProductOverview").then((m) => m.ProductOverview)
 );
-const Statistics = dynamic(() =>
-  import("@/components/home/Statistics").then((m) => m.Statistics)
+const MetrivoWorkflowShowcase = dynamic(() =>
+  import("@/components/home/MetrivoWorkflowShowcase").then((m) => m.MetrivoWorkflowShowcase)
 );
-const Visibility = dynamic(() =>
-  import("@/components/home/Visibility").then((m) => m.Visibility)
-);
-const GrowthStack = dynamic(() =>
-  import("@/components/home/GrowthStack").then((m) => m.GrowthStack)
+const CheerioWorkflowSection = dynamic(() =>
+  import("@/components/home/CheerioWorkflowSection").then((m) => m.CheerioWorkflowSection)
 );
 const CoreFeatures = dynamic(() =>
   import("@/components/home/CoreFeatures").then((m) => m.CoreFeatures)
 );
-const PowerPack = dynamic(() =>
-  import("@/components/home/PowerPack").then((m) => m.PowerPack)
+const WaveGoodbyeSection = dynamic(() =>
+  import("@/components/home/WaveGoodbyeSection").then((m) => m.WaveGoodbyeSection)
 );
 const Testimonials = dynamic(() =>
   import("@/components/home/Testimonials").then((m) => m.Testimonials)
@@ -49,21 +47,40 @@ const Footer = dynamic(() =>
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-white text-slate-900 selection:bg-slate-200 selection:text-black">
+    <div className="relative min-h-screen bg-[#FAF9FC] text-slate-900 selection:bg-pink-100 selection:text-[#061124]">
       <ScrollProgress />
 
       <Navbar />
 
       <main>
+        {/* Dual-Mode Hero (Dev Mode Switcher: Metrivo | Cheerio) */}
         <Hero />
+
+        {/* Metrivo-style Scrolling Dashboard Reveal */}
+        <DashboardScrollShowcase />
+
+        {/* Cheerio-style Borderless Hover-Pausing Channel Marquee */}
         <SocialProof />
+
+        {/* Stop Managing Tools. Start Managing Growth. (5-Card Animated Bento) */}
         <ProductOverview />
-        <Statistics />
-        <Visibility />
-        <GrowthStack />
+
+        {/* Metrivo-style Scroll-Driven Adapting Workflow Showcase ("Watch one campaign untangle") */}
+        <MetrivoWorkflowShowcase />
+
+        {/* Cheerio-style Adaptive Workflow Branching Section ("Workflows that adapt to how your business runs") */}
+        <CheerioWorkflowSection />
+
+        {/* Cheerio-style Stacked Omnichannel Feature Cards ("Powerful Tools. One Seamless Experience.") */}
         <CoreFeatures />
-        <PowerPack />
+
+        {/* Cheerio-style Rotating "Wave goodbye to" Wheel + Credibility Metrics */}
+        <WaveGoodbyeSection />
+
+        {/* About Us & Testimonials Bento featuring Dhruv Karmakar (Founder & CEO) */}
         <Testimonials />
+
+        {/* Integrations & Pricing & FAQ & Editorial */}
         <Integrations />
         <Pricing />
         <FAQ />

@@ -8,7 +8,6 @@ import {
   Mail,
   ShieldCheck,
   Send,
-  GitBranch,
   FileCode2,
   Inbox,
   Radio,
@@ -20,8 +19,6 @@ import {
   Users,
   Layers,
   Sparkles,
-  Workflow,
-  Bot,
   Zap,
   BarChart3,
   FileText,
@@ -29,7 +26,6 @@ import {
   ChevronDown,
   ChevronRight,
   LogOut,
-  Building2,
   X,
   Calendar,
   PenSquare,
@@ -58,11 +54,10 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
   const isEmailVerification = pathname.startsWith("/dashboard/email-verification");
   const isTemplates = pathname.startsWith("/dashboard/email-marketing/templates");
   const isCampaigns = pathname.startsWith("/dashboard/email-marketing/campaigns");
-  const isOverview = pathname === "/dashboard/email-marketing/overview" || pathname === "/dashboard/email-marketing";
+  const isOverview =
+    pathname === "/dashboard/email-marketing/overview" || pathname === "/dashboard/email-marketing";
   const isDeliverability = pathname.startsWith("/dashboard/email-marketing/deliverability");
   const isInbox = pathname.startsWith("/dashboard/email-marketing/inbox");
-
-  // SMS & RCS & Voice Campaigns are currently in Coming Soon mode; keep all routes preserved in repo.
 
   const isSocial = pathname.startsWith("/dashboard/social");
   const isSocialPosts = pathname === "/dashboard/social/posts" || pathname === "/dashboard/social";
@@ -80,68 +75,65 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
     }
   };
 
+  const navLinkClass = (active: boolean) =>
+    cn(
+      "flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150",
+      active
+        ? "bg-[#FDF2F6] text-[#B91C54] font-semibold shadow-2xs"
+        : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+    );
+
+  const subLinkClass = (active: boolean) =>
+    cn(
+      "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all",
+      active
+        ? "bg-[#FDF2F6] text-[#B91C54] font-semibold"
+        : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+    );
+
   const navContent = (
-    <div className="flex flex-col h-full bg-[#061124] text-slate-300 border-r border-slate-800/80 select-none">
-      {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 bg-[#061124]">
+    <div className="flex flex-col h-full bg-white text-slate-700 border-r border-slate-200/80 select-none">
+      {/* Brand Header (GotYourSocials Logo on Crisp White Surface) */}
+      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100">
         <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
           <img
-            src="/brand/logo-mark-white.png"
+            src="/brand/logo-primary.png"
             alt="GotYourSocials"
-            className="h-8 w-8 object-contain shrink-0"
+            className="h-7 w-auto object-contain shrink-0"
           />
-          <div className="flex flex-col min-w-0">
-            <span className="font-bold text-sm tracking-tight text-white truncate">
-              GotYourSocials
-            </span>
-            <span className="text-[9.5px] text-slate-400 font-medium tracking-tight truncate">
-              Marketing Without Multitasking
-            </span>
-          </div>
         </Link>
         {onClose && (
           <button
             onClick={onClose}
-            className="md:hidden p-1.5 text-slate-400 hover:text-white rounded-md hover:bg-slate-800"
+            className="md:hidden p-1.5 text-slate-400 hover:text-slate-800 rounded-md hover:bg-slate-100"
           >
             <X className="h-5 w-5" />
           </button>
         )}
       </div>
 
-      {/* Workspace Indicator */}
-      <div className="px-4 py-3 border-b border-slate-800/60 bg-[#0A182E]/80">
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-slate-900/70 border border-slate-800 text-xs text-slate-300">
-          <Building2 className="h-3.5 w-3.5 text-[#FB923C] shrink-0" />
-          <span className="truncate font-medium flex-1">
-            {workspace?.name || "GotYourSocials Workspace"}
-          </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
-        </div>
-      </div>
-
       {/* Navigation Sections */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent">
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
         {/* Core Dashboard */}
         <div>
           <Link
             href="/dashboard"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
-              pathname === "/dashboard"
-                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname === "/dashboard")}
           >
-            <LayoutDashboard className="h-4 w-4" />
+            <LayoutDashboard
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname === "/dashboard" ? "text-[#B91C54]" : "text-slate-400"
+              )}
+            />
             <span>Dashboard</span>
           </Link>
         </div>
 
         {/* SECTION: ENGAGE */}
         <div className="space-y-1">
-          <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+          <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-1">
             ENGAGE
           </div>
 
@@ -150,14 +142,21 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             <button
               onClick={() => setEmailMarketingOpen(!emailMarketingOpen)}
               className={cn(
-                "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors",
-                isEmailVerification || isTemplates
-                  ? "text-blue-300 bg-blue-950/40 border border-blue-900/40"
-                  : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+                "w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer",
+                isEmailVerification || isTemplates || isCampaigns || isOverview || isDeliverability || isInbox
+                  ? "bg-[#FDF2F6] text-[#B91C54] font-semibold"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
               )}
             >
               <div className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-blue-400" />
+                <Mail
+                  className={cn(
+                    "h-4 w-4 shrink-0",
+                    isEmailVerification || isTemplates || isCampaigns || isOverview
+                      ? "text-[#B91C54]"
+                      : "text-slate-500"
+                  )}
+                />
                 <span>Email Marketing</span>
               </div>
               {emailMarketingOpen ? (
@@ -168,98 +167,67 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             </button>
 
             {emailMarketingOpen && (
-              <div className="pl-6 pr-1 pt-1 space-y-0.5 border-l border-slate-800 ml-4">
-                {/* Email Marketing Overview - ACTIVE FEATURE */}
+              <div className="pl-5 pr-1 pt-1 space-y-0.5 border-l border-slate-200 ml-4">
                 <Link
                   href="/dashboard/email-marketing/overview"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isOverview
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isOverview)}
                 >
-                  <BarChart3 className="h-3.5 w-3.5" />
+                  <BarChart3 className="h-3.5 w-3.5 shrink-0" />
                   <span>Overview</span>
                 </Link>
 
-                {/* Email Campaigns - ACTIVE FEATURE */}
                 <Link
                   href="/dashboard/email-marketing/campaigns"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isCampaigns
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isCampaigns)}
                 >
-                  <Send className="h-3.5 w-3.5" />
+                  <Send className="h-3.5 w-3.5 shrink-0" />
                   <span>Campaigns</span>
                 </Link>
 
-                {/* Email Templates - ACTIVE FEATURE */}
                 <Link
                   href="/dashboard/email-marketing/templates"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isTemplates
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isTemplates)}
                 >
-                  <FileCode2 className="h-3.5 w-3.5" />
+                  <FileCode2 className="h-3.5 w-3.5 shrink-0" />
                   <span>Templates</span>
                 </Link>
 
-                {/* Email Verification - ACTIVE FEATURE */}
                 <Link
                   href="/dashboard/email-verification"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isEmailVerification
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isEmailVerification)}
                 >
-                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                   <span>Email Verification</span>
                 </Link>
 
-                {/* Deliverability - ACTIVE FEATURE */}
                 <Link
                   href="/dashboard/email-marketing/deliverability"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isDeliverability
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isDeliverability)}
                 >
-                  <Radio className="h-3.5 w-3.5" />
+                  <Radio className="h-3.5 w-3.5 shrink-0" />
                   <span>Deliverability</span>
                 </Link>
 
-                {/* Inbox - Unified Inbox UI Draft */}
                 <Link
                   href="/dashboard/email-marketing/inbox"
                   onClick={onClose}
                   className={cn(
-                    "flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
+                    "flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all",
                     isInbox
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+                      ? "bg-[#FDF2F6] text-[#B91C54] font-semibold"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <Inbox className="h-3.5 w-3.5" />
+                    <Inbox className="h-3.5 w-3.5 shrink-0" />
                     <span>Inbox</span>
                   </div>
-                  <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                  <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                     Draft
                   </span>
                 </Link>
@@ -267,34 +235,39 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             )}
           </div>
 
-          {/* WhatsApp Marketing - ACTIVE FEATURE */}
+          {/* WhatsApp Marketing */}
           <Link
             href="/dashboard/whatsapp"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors",
-              pathname.startsWith("/dashboard/whatsapp")
-                ? "text-blue-300 bg-blue-950/40 border border-blue-900/40"
-                : "text-slate-300 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname.startsWith("/dashboard/whatsapp"))}
           >
-            <MessageSquare className="h-4 w-4 text-blue-400" />
+            <MessageSquare
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname.startsWith("/dashboard/whatsapp") ? "text-[#B91C54]" : "text-slate-500"
+              )}
+            />
             <span>WhatsApp Marketing</span>
           </Link>
 
-          {/* Social Publishing Parent with Sub-items - ACTIVE FEATURE */}
+          {/* Social Publishing Parent with Sub-items */}
           <div className="space-y-0.5">
             <button
               onClick={() => setSocialOpen(!socialOpen)}
               className={cn(
-                "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+                "w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer",
                 isSocial
-                  ? "text-blue-300 bg-blue-950/40 border border-blue-900/40"
-                  : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+                  ? "bg-[#FDF2F6] text-[#B91C54] font-semibold"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
               )}
             >
               <div className="flex items-center gap-2.5">
-                <Share2 className="h-4 w-4 text-sky-400" />
+                <Share2
+                  className={cn(
+                    "h-4 w-4 shrink-0",
+                    isSocial ? "text-[#B91C54]" : "text-slate-500"
+                  )}
+                />
                 <span>Social Publishing</span>
               </div>
               {socialOpen ? (
@@ -305,96 +278,72 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             </button>
 
             {socialOpen && (
-              <div className="pl-6 pr-1 pt-1 space-y-0.5 border-l border-slate-800 ml-4">
-                {/* Posts & Overview */}
+              <div className="pl-5 pr-1 pt-1 space-y-0.5 border-l border-slate-200 ml-4">
                 <Link
                   href="/dashboard/social/posts"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isSocialPosts
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isSocialPosts)}
                 >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>Posts & Approvals</span>
+                  <Send className="h-3.5 w-3.5 shrink-0" />
+                  <span>Posts &amp; Approvals</span>
                 </Link>
 
-                {/* Post Composer */}
                 <Link
                   href="/dashboard/social/composer"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isSocialComposer
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isSocialComposer)}
                 >
-                  <PenSquare className="h-3.5 w-3.5" />
+                  <PenSquare className="h-3.5 w-3.5 shrink-0" />
                   <span>Post Composer</span>
                 </Link>
 
-                {/* Content Calendar */}
                 <Link
                   href="/dashboard/social/calendar"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isSocialCalendar
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isSocialCalendar)}
                 >
-                  <Calendar className="h-3.5 w-3.5" />
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
                   <span>Content Calendar</span>
                 </Link>
 
-                {/* Connected Accounts */}
                 <Link
                   href="/dashboard/social/accounts"
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
-                    isSocialAccounts
-                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                  )}
+                  className={subLinkClass(isSocialAccounts)}
                 >
-                  <Radio className="h-3.5 w-3.5" />
+                  <Radio className="h-3.5 w-3.5 shrink-0" />
                   <span>Connected Accounts</span>
                 </Link>
               </div>
             )}
           </div>
 
-          {/* SMS & RCS (Coming Soon - routes preserved in repository) */}
+          {/* SMS & RCS (Coming Soon) */}
           <div
             aria-disabled="true"
             title="SMS & RCS is coming soon"
-            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-400/80 bg-slate-900/20 cursor-not-allowed select-none"
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed select-none"
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <Smartphone className="h-4 w-4 shrink-0 text-slate-500" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Smartphone className="h-4 w-4 shrink-0 text-slate-400" />
               <span className="truncate whitespace-nowrap">SMS &amp; RCS</span>
             </div>
-            <span className="shrink-0 whitespace-nowrap text-[8.5px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <span className="shrink-0 whitespace-nowrap text-[9px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">
               Coming Soon
             </span>
           </div>
 
-          {/* Voice Campaigns (Coming Soon - routes preserved in repository) */}
+          {/* Voice Campaigns (Coming Soon) */}
           <div
             aria-disabled="true"
             title="Voice Campaigns is coming soon"
-            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-400/80 bg-slate-900/20 cursor-not-allowed select-none"
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed select-none"
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <PhoneCall className="h-4 w-4 shrink-0 text-slate-500" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <PhoneCall className="h-4 w-4 shrink-0 text-slate-400" />
               <span className="truncate whitespace-nowrap">Voice Campaigns</span>
             </div>
-            <span className="shrink-0 whitespace-nowrap text-[8.5px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <span className="shrink-0 whitespace-nowrap text-[9px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">
               Coming Soon
             </span>
           </div>
@@ -402,154 +351,168 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
 
         {/* SECTION: LEADS */}
         <div className="space-y-1">
-          <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+          <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-1">
             LEADS
           </div>
+
           <Link
             href="/dashboard/lead-finder"
             onClick={onClose}
             className={cn(
-              "flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
+              "flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150",
               pathname.startsWith("/dashboard/lead-finder")
-                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                ? "bg-[#FDF2F6] text-[#B91C54] font-semibold shadow-2xs"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
             )}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <Search className="h-4 w-4 shrink-0" />
+              <Search
+                className={cn(
+                  "h-4 w-4 shrink-0",
+                  pathname.startsWith("/dashboard/lead-finder")
+                    ? "text-[#B91C54]"
+                    : "text-slate-500"
+                )}
+              />
               <span>Lead Finder</span>
             </div>
-            <span
-              className={cn(
-                "shrink-0 text-[9px] font-semibold px-1.5 py-0.5 rounded-full border",
-                pathname.startsWith("/dashboard/lead-finder")
-                  ? "bg-white/20 text-white border-white/30"
-                  : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-              )}
-            >
-              $0 Map
+            <span className="shrink-0 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Live
             </span>
           </Link>
+
           <Link
             href="/dashboard/contacts"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
-              pathname.startsWith("/dashboard/contacts")
-                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname.startsWith("/dashboard/contacts"))}
           >
-            <Users className="h-4 w-4 shrink-0" />
+            <Users
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname.startsWith("/dashboard/contacts") ? "text-[#B91C54]" : "text-slate-500"
+              )}
+            />
             <span>Contacts</span>
           </Link>
+
           <Link
             href="/dashboard/lists-segments"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
-              pathname.startsWith("/dashboard/lists-segments")
-                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname.startsWith("/dashboard/lists-segments"))}
           >
-            <Layers className="h-4 w-4 shrink-0" />
-            <span>Lists & Segments</span>
+            <Layers
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname.startsWith("/dashboard/lists-segments")
+                  ? "text-[#B91C54]"
+                  : "text-slate-500"
+              )}
+            />
+            <span>Lists &amp; Segments</span>
           </Link>
+
           <Link
             href="/dashboard/enrichment"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
-              pathname.startsWith("/dashboard/enrichment")
-                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname.startsWith("/dashboard/enrichment"))}
           >
-            <Sparkles className="h-4 w-4 shrink-0" />
+            <Sparkles
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname.startsWith("/dashboard/enrichment") ? "text-[#B91C54]" : "text-slate-500"
+              )}
+            />
             <span>Enrichment</span>
           </Link>
         </div>
 
         {/* SECTION: ANALYTICS */}
         <div className="space-y-1">
-          <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+          <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-1">
             ANALYTICS
           </div>
+
           <Link
             href="/dashboard/analytics"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
-              pathname.startsWith("/dashboard/analytics")
-                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname.startsWith("/dashboard/analytics"))}
           >
-            <BarChart3 className="h-4 w-4 shrink-0" />
+            <BarChart3
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname.startsWith("/dashboard/analytics") ? "text-[#B91C54]" : "text-slate-500"
+              )}
+            />
             <span>Analytics</span>
           </Link>
+
           <Link
             href="/dashboard/reports"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
-              pathname.startsWith("/dashboard/reports")
-                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname.startsWith("/dashboard/reports"))}
           >
-            <FileText className="h-4 w-4 shrink-0" />
+            <FileText
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname.startsWith("/dashboard/reports") ? "text-[#B91C54]" : "text-slate-500"
+              )}
+            />
             <span>Reports</span>
           </Link>
         </div>
 
-        {/* SECTION: INTEGRATIONS */}
+        {/* SECTION: INTEGRATIONS & SYSTEM */}
         <div className="space-y-1">
-          <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-            INTEGRATIONS & SYSTEM
+          <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-1">
+            INTEGRATIONS &amp; SYSTEM
           </div>
+
           <Link
             href="/dashboard/integrations"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
-              pathname.startsWith("/dashboard/integrations")
-                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname.startsWith("/dashboard/integrations"))}
           >
-            <Zap className="h-4 w-4 shrink-0" />
+            <Zap
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname.startsWith("/dashboard/integrations")
+                  ? "text-[#B91C54]"
+                  : "text-slate-500"
+              )}
+            />
             <span>Integrations</span>
           </Link>
+
           <Link
             href="/dashboard/email-verification/settings"
             onClick={onClose}
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors",
-              pathname === "/dashboard/email-verification/settings"
-                ? "bg-slate-800 text-white"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            )}
+            className={navLinkClass(pathname === "/dashboard/email-verification/settings")}
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname === "/dashboard/email-verification/settings"
+                  ? "text-[#B91C54]"
+                  : "text-slate-500"
+              )}
+            />
             <span>Verification Settings</span>
           </Link>
         </div>
       </div>
 
-      {/* User Profile Footer */}
-      <div className="p-3 border-t border-slate-800/80 bg-[#050E1E]">
-        <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+      {/* User Profile Footer (Light Card matching Mockup) */}
+      <div className="p-3 border-t border-slate-100 bg-white">
+        <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50/80 border border-slate-200/70">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-[#DB2777] to-[#F97316] flex items-center justify-center text-[11px] font-bold text-white shrink-0 shadow">
+            <div className="h-8 w-8 rounded-full bg-[#B91C54] flex items-center justify-center text-xs font-bold text-white shrink-0 shadow-xs">
               {(user?.name || user?.email || "U").charAt(0).toUpperCase()}
             </div>
             <div className="truncate">
-              <p className="text-xs font-medium text-slate-200 truncate">
-                {user?.name || "Marketing Specialist"}
+              <p className="text-xs font-semibold text-slate-900 truncate">
+                {user?.name || workspace?.name || "Marketer"}
               </p>
-              <p className="text-[10px] text-slate-400 truncate">
+              <p className="text-[10px] text-slate-500 truncate">
                 {user?.email || "user@gotyoursocials.com"}
               </p>
             </div>
@@ -557,7 +520,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
           <button
             onClick={handleLogout}
             title="Sign out"
-            className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition-colors shrink-0"
+            className="p-1.5 text-slate-400 hover:text-[#B91C54] hover:bg-rose-50 rounded-lg transition-colors shrink-0 cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -569,7 +532,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
   return (
     <>
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden md:flex w-64 shrink-0 flex-col h-screen fixed inset-y-0 left-0 z-30 shadow-xl">
+      <aside className="hidden md:flex w-64 shrink-0 flex-col h-screen fixed inset-y-0 left-0 z-30">
         {navContent}
       </aside>
 
@@ -577,7 +540,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
       {isOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs transition-opacity"
             onClick={onClose}
           />
           <div className="relative w-72 max-w-[85vw] h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200">

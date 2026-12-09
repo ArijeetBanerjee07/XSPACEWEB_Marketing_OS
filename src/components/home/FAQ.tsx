@@ -15,7 +15,7 @@ export function FAQ() {
   };
 
   return (
-    <section id="faqs" className="relative py-24 md:py-32 bg-[#F8FAFC] border-t border-slate-200/80">
+    <section id="faqs" className="relative py-24 md:py-32 bg-[#FAF9FC] border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Title & Contact CTA */}
@@ -33,19 +33,19 @@ export function FAQ() {
               WhatsApp Cloud API to Meta social publishing and enrichment.
             </p>
 
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm text-left">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="p-6 rounded-3xl bg-white border border-slate-200/90 shadow-xs text-left">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-[#FDF2F6] text-[#B91C54] border border-pink-200/80 flex items-center justify-center">
                   <MessageCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-sm">Need custom advice?</h3>
+                  <h3 className="font-bold text-[#061124] text-sm">Need custom advice?</h3>
                   <p className="text-xs text-slate-500">Our team responds in &lt;10 minutes.</p>
                 </div>
               </div>
               <a
                 href="#contact"
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-full bg-[#061124] hover:bg-[#0D1E3B] text-white text-xs font-bold transition-colors flex items-center justify-center gap-2"
               >
                 <span>Talk with Our Team</span>
               </a>
@@ -53,7 +53,7 @@ export function FAQ() {
           </ScrollReveal>
 
           {/* Right Column: Interactive Accordion */}
-          <ScrollReveal direction="right" className="lg:col-span-7 space-y-4">
+          <ScrollReveal direction="right" className="lg:col-span-7 space-y-3.5">
             {faqItems.map((item, index) => {
               const isOpen = openIndex === index;
               return (
@@ -61,21 +61,24 @@ export function FAQ() {
                   key={index}
                   className={`rounded-2xl transition-all duration-300 border ${
                     isOpen
-                      ? "bg-white border-blue-500/50 shadow-md shadow-blue-500/5"
-                      : "bg-white/80 border-slate-200 hover:border-slate-300"
+                      ? "bg-white border-[#B91C54]/40 shadow-md shadow-pink-500/5"
+                      : "bg-white/90 border-slate-200/90 hover:border-slate-300"
                   }`}
                 >
                   <button
+                    type="button"
                     onClick={() => toggle(index)}
                     aria-expanded={isOpen}
-                    className="w-full p-6 text-left flex items-center justify-between gap-4"
+                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
                   >
-                    <span className="font-bold text-base sm:text-lg text-slate-900">
+                    <span className="font-bold text-base sm:text-lg text-[#061124]">
                       {item.question}
                     </span>
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                        isOpen ? "rotate-180 bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-500"
+                        isOpen
+                          ? "rotate-180 bg-[#FDF2F6] text-[#B91C54]"
+                          : "bg-[#FAF9FC] text-slate-500 border border-slate-200/80"
                       }`}
                     >
                       <ChevronDown className="w-4 h-4" />
@@ -91,7 +94,7 @@ export function FAQ() {
                         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="px-6 pb-6 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+                        <div className="px-5 sm:px-6 pb-6 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
                           {item.answer}
                         </div>
                       </motion.div>

@@ -18,9 +18,9 @@ export function ScrollReveal({
   children,
   className,
   delay = 0,
-  duration = 0.45,
+  duration = 0.55,
   direction = "up",
-  distance = 14,
+  distance = 20,
   once = true,
   ...props
 }: ScrollRevealProps) {
@@ -41,15 +41,16 @@ export function ScrollReveal({
 
   const initialPos = getInitialPosition();
 
+  // Grovia-inspired subtle scale + slide incoming animation
   return (
     <motion.div
-      initial={{ opacity: 0, ...initialPos }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once, margin: "-40px" }}
+      initial={{ opacity: 0, scale: 0.98, ...initialPos }}
+      whileInView={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+      viewport={{ once, margin: "-50px" }}
       transition={{
         duration,
         delay,
-        ease: [0.16, 1, 0.3, 1],
+        ease: [0.22, 1, 0.36, 1],
       }}
       className={cn(className)}
       {...props}
@@ -69,7 +70,7 @@ interface StaggerContainerProps extends HTMLMotionProps<"div"> {
 export function StaggerContainer({
   children,
   className,
-  staggerDelay = 0.05,
+  staggerDelay = 0.06,
   once = true,
   ...props
 }: StaggerContainerProps) {
@@ -77,7 +78,7 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, margin: "-40px" }}
+      viewport={{ once, margin: "-50px" }}
       variants={{
         hidden: {},
         visible: {
@@ -98,20 +99,18 @@ export function StaggerItem({
   children,
   className,
   ...props
-}: {
-  children: React.ReactNode;
-  className?: string;
-} & HTMLMotionProps<"div">) {
+}: HTMLMotionProps<"div">) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 12 },
+        hidden: { opacity: 0, y: 18, scale: 0.97 },
         visible: {
           opacity: 1,
           y: 0,
+          scale: 1,
           transition: {
-            duration: 0.4,
-            ease: [0.16, 1, 0.3, 1],
+            duration: 0.5,
+            ease: [0.22, 1, 0.36, 1],
           },
         },
       }}
