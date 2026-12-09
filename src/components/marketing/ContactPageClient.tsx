@@ -154,9 +154,21 @@ export function ContactPageClient() {
                     <h3 className="text-base font-bold text-[#061124] mb-1.5">
                       {opt.title}
                     </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                    <p className="text-xs text-slate-600 leading-relaxed mb-3">
                       {opt.description}
                     </p>
+                    <a
+                      href={`mailto:${opt.email}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold mb-4 transition-colors hover:underline ${
+                        isSelected
+                          ? "text-[#DB2777]"
+                          : "text-[#061124] hover:text-[#DB2777]"
+                      }`}
+                    >
+                      <Mail className="w-3.5 h-3.5 shrink-0" />
+                      <span>{opt.email}</span>
+                    </a>
                   </div>
 
                   <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] font-semibold text-slate-500">
