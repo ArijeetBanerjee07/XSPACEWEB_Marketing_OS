@@ -51,11 +51,13 @@ function UnsubscribeContent() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500" />
 
         {/* Brand header */}
-        <div className="flex items-center justify-center gap-2 mb-6">
-          <div className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
-            <ShieldCheck className="h-5 w-5 text-white" />
-          </div>
-          <span className="font-bold text-sm tracking-wide text-white">NEXAREACH</span>
+        <div className="flex items-center justify-center gap-2.5 mb-6">
+          <img
+            src="/brand/logo-mark-white.png"
+            alt="GotYourSocials"
+            className="h-8 w-8 object-contain"
+          />
+          <span className="font-bold text-sm tracking-wide text-white">GOTYOURSOCIALS</span>
         </div>
 
         {loading && (
@@ -113,7 +115,7 @@ function UnsubscribeContent() {
 
         <div className="mt-8 pt-6 border-t border-slate-800/80 text-center">
           <span className="text-[10px] text-slate-400">
-            Powered by NexaReach Marketing OS &bull; Privacy & Email Compliance
+            Powered by GotYourSocials &bull; Privacy &amp; Email Compliance
           </span>
         </div>
       </div>

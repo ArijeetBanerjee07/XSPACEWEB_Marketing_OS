@@ -21,8 +21,8 @@ export function Testimonials() {
   const current = testimonialsData[currentIndex];
 
   return (
-    <section className="relative py-28 md:py-36 bg-[#F8FAFC] border-t border-slate-200/80 overflow-hidden">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+    <section className="relative py-24 md:py-32 bg-[#F8FAFC] border-t border-slate-200/80 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 text-center">
         {/* Trustpilot Score Badge */}
         <ScrollReveal>
           <div className="inline-flex flex-col items-center gap-1.5 mb-6">

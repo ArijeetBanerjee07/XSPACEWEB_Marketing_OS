@@ -18,9 +18,9 @@ export function ScrollReveal({
   children,
   className,
   delay = 0,
-  duration = 0.65,
+  duration = 0.45,
   direction = "up",
-  distance = 28,
+  distance = 14,
   once = true,
   ...props
 }: ScrollRevealProps) {
@@ -43,9 +43,9 @@ export function ScrollReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, ...initialPos, filter: "blur(4px)" }}
-      whileInView={{ opacity: 1, x: 0, y: 0, filter: "blur(0px)" }}
-      viewport={{ once, margin: "-60px" }}
+      initial={{ opacity: 0, ...initialPos }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once, margin: "-40px" }}
       transition={{
         duration,
         delay,
@@ -69,7 +69,7 @@ interface StaggerContainerProps extends HTMLMotionProps<"div"> {
 export function StaggerContainer({
   children,
   className,
-  staggerDelay = 0.1,
+  staggerDelay = 0.05,
   once = true,
   ...props
 }: StaggerContainerProps) {
@@ -77,7 +77,7 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, margin: "-60px" }}
+      viewport={{ once, margin: "-40px" }}
       variants={{
         hidden: {},
         visible: {
@@ -98,17 +98,19 @@ export function StaggerItem({
   children,
   className,
   ...props
-}: HTMLMotionProps<"div">) {
+}: {
+  children: React.ReactNode;
+  className?: string;
+} & HTMLMotionProps<"div">) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 24, filter: "blur(4px)" },
+        hidden: { opacity: 0, y: 12 },
         visible: {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
           transition: {
-            duration: 0.6,
+            duration: 0.4,
             ease: [0.16, 1, 0.3, 1],
           },
         },

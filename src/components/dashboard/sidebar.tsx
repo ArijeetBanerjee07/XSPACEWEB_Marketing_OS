@@ -81,22 +81,21 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
   };
 
   const navContent = (
-    <div className="flex flex-col h-full bg-[#061321] text-slate-300 border-r border-slate-800/80 select-none">
+    <div className="flex flex-col h-full bg-[#061124] text-slate-300 border-r border-slate-800/80 select-none">
       {/* Brand Header */}
-      <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800/80 bg-[#061321]">
-        <Link href="/dashboard" className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-blue-500/25">
-            <ShieldCheck className="h-4.5 w-4.5 text-white" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-sm tracking-wide text-white flex items-center gap-1.5">
-              NEXAREACH
-              <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 font-semibold border border-blue-500/30">
-                OS
-              </span>
+      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 bg-[#061124]">
+        <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/brand/logo-mark-white.png"
+            alt="GotYourSocials"
+            className="h-8 w-8 object-contain shrink-0"
+          />
+          <div className="flex flex-col min-w-0">
+            <span className="font-bold text-sm tracking-tight text-white truncate">
+              GotYourSocials
             </span>
-            <span className="text-[10px] text-slate-400 font-medium tracking-wider">
-              MARKETING PLATFORM
+            <span className="text-[9.5px] text-slate-400 font-medium tracking-tight truncate">
+              Marketing Without Multitasking
             </span>
           </div>
         </Link>
@@ -111,11 +110,11 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
       </div>
 
       {/* Workspace Indicator */}
-      <div className="px-4 py-3 border-b border-slate-800/60 bg-[#09192d]/60">
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
-          <Building2 className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+      <div className="px-4 py-3 border-b border-slate-800/60 bg-[#0A182E]/80">
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-slate-900/70 border border-slate-800 text-xs text-slate-300">
+          <Building2 className="h-3.5 w-3.5 text-[#FB923C] shrink-0" />
           <span className="truncate font-medium flex-1">
-            {workspace?.name || "NexaReach Core Workspace"}
+            {workspace?.name || "GotYourSocials Workspace"}
           </span>
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
         </div>
@@ -131,7 +130,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             className={cn(
               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
               pathname === "/dashboard"
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
+                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
                 : "text-slate-400 hover:text-white hover:bg-slate-800/50"
             )}
           >
@@ -177,7 +176,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isOverview
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -192,7 +191,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isCampaigns
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -207,7 +206,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isTemplates
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -222,7 +221,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isEmailVerification
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -237,7 +236,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isDeliverability
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -252,7 +251,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isInbox
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -314,7 +313,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isSocialPosts
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -329,7 +328,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isSocialComposer
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -344,7 +343,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isSocialCalendar
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -359,7 +358,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                   className={cn(
                     "flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all",
                     isSocialAccounts
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-sm"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
@@ -406,14 +405,38 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
           <div className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
             LEADS
           </div>
-          <DisabledItem icon={Search} label="Lead Finder" />
+          <Link
+            href="/dashboard/lead-finder"
+            onClick={onClose}
+            className={cn(
+              "flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
+              pathname.startsWith("/dashboard/lead-finder")
+                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
+                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+            )}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Search className="h-4 w-4 shrink-0" />
+              <span>Lead Finder</span>
+            </div>
+            <span
+              className={cn(
+                "shrink-0 text-[9px] font-semibold px-1.5 py-0.5 rounded-full border",
+                pathname.startsWith("/dashboard/lead-finder")
+                  ? "bg-white/20 text-white border-white/30"
+                  : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+              )}
+            >
+              $0 Map
+            </span>
+          </Link>
           <Link
             href="/dashboard/contacts"
             onClick={onClose}
             className={cn(
               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
               pathname.startsWith("/dashboard/contacts")
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
+                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
                 : "text-slate-400 hover:text-white hover:bg-slate-800/50"
             )}
           >
@@ -426,7 +449,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             className={cn(
               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
               pathname.startsWith("/dashboard/lists-segments")
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
+                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
                 : "text-slate-400 hover:text-white hover:bg-slate-800/50"
             )}
           >
@@ -439,7 +462,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             className={cn(
               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
               pathname.startsWith("/dashboard/enrichment")
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
+                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
                 : "text-slate-400 hover:text-white hover:bg-slate-800/50"
             )}
           >
@@ -459,7 +482,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             className={cn(
               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
               pathname.startsWith("/dashboard/analytics")
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
+                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
                 : "text-slate-400 hover:text-white hover:bg-slate-800/50"
             )}
           >
@@ -472,7 +495,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             className={cn(
               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
               pathname.startsWith("/dashboard/reports")
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
+                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
                 : "text-slate-400 hover:text-white hover:bg-slate-800/50"
             )}
           >
@@ -492,7 +515,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
             className={cn(
               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
               pathname.startsWith("/dashboard/integrations")
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
+                ? "bg-gradient-to-r from-[#DB2777] to-[#F97316] text-white shadow-md shadow-pink-600/20"
                 : "text-slate-400 hover:text-white hover:bg-slate-800/50"
             )}
           >
@@ -516,10 +539,10 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
       </div>
 
       {/* User Profile Footer */}
-      <div className="p-3 border-t border-slate-800/80 bg-[#071626]">
+      <div className="p-3 border-t border-slate-800/80 bg-[#050E1E]">
         <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 shadow">
+            <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-[#DB2777] to-[#F97316] flex items-center justify-center text-[11px] font-bold text-white shrink-0 shadow">
               {(user?.name || user?.email || "U").charAt(0).toUpperCase()}
             </div>
             <div className="truncate">
@@ -527,7 +550,7 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
                 {user?.name || "Marketing Specialist"}
               </p>
               <p className="text-[10px] text-slate-400 truncate">
-                {user?.email || "user@nexareach.com"}
+                {user?.email || "user@gotyoursocials.com"}
               </p>
             </div>
           </div>
@@ -563,22 +586,5 @@ export function Sidebar({ user, workspace, isOpen = false, onClose }: SidebarPro
         </div>
       )}
     </>
-  );
-}
-
-function DisabledItem({
-  icon: Icon,
-  label,
-}: {
-  icon: React.ElementType;
-  label: string;
-}) {
-  return (
-    <div
-      className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-400/80 hover:text-slate-200 hover:bg-slate-900/40 group transition-colors cursor-default"
-    >
-      <Icon className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-300 transition-colors" />
-      <span>{label}</span>
-    </div>
   );
 }

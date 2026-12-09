@@ -12,14 +12,14 @@ export const navItems: NavItem[] = [
 ];
 
 export const partnerLogos = [
-  { name: "Invarion", category: "Global Enterprise" },
-  { name: "Lucident", category: "Scale-up SaaS" },
-  { name: "Continuum AI", category: "AI Platform" },
-  { name: "ProspectFlow", category: "Revenue Operations" },
-  { name: "Inertia Labs", category: "B2B Tech" },
-  { name: "Vertex Media", category: "Marketing Agency" },
-  { name: "OmniFlow", category: "Fintech Services" },
-  { name: "PulseSync", category: "Cloud Infrastructure" },
+  { name: "WhatsApp Cloud API", category: "Meta Business Messaging", logo: "/logos/whatsapp.svg" },
+  { name: "Facebook Pages", category: "Meta Graph Publishing", logo: "/logos/facebook.svg" },
+  { name: "Instagram Business", category: "Reels, Feed & Media", logo: "/logos/instagram.svg" },
+  { name: "Resend Email", category: "SPF, DKIM & DMARC", logo: "/logos/resend.svg" },
+  { name: "Email Verification", category: "Reoon Hygiene Engine", logo: "/logos/gmail.svg" },
+  { name: "Cloudinary Media CDN", category: "Public Asset Hosting", logo: "/logos/cloudinary.svg" },
+  { name: "Meta OAuth 2.0", category: "Multi-Tenant Security", logo: "/logos/meta.svg" },
+  { name: "Cross-Channel Analytics", category: "Live Attribution & CSV", logo: "/brand/logo-mark.png" },
 ];
 
 export const statisticsData = [
@@ -311,7 +311,7 @@ export const howItWorksSteps = [
 // Deliverability & Email Health Areas from Section 8 of content.txt
 export const deliverabilityChecks = [
   { name: "Domain Health", status: "Healthy", score: 98, detail: "All DNS zones responding normally" },
-  { name: "SPF Authentication", status: "Valid", score: 100, detail: "v=spf1 include:_spf.nexareach.io ~all" },
+  { name: "SPF Authentication", status: "Valid", score: 100, detail: "v=spf1 include:_spf.gotyoursocials.com ~all" },
   { name: "DKIM Configuration", status: "Signed", score: 100, detail: "2048-bit cryptographic signature verified" },
   { name: "DMARC Policy", status: "Active (p=reject)", score: 95, detail: "Strict spoofing defense enforced" },
   { name: "Domain Blacklist Checks", status: "Clear (0/84)", score: 100, detail: "Monitored across 84 RBL servers" },
@@ -445,14 +445,14 @@ export const pricingPlans = [
 // Official FAQs from Page 16 of content.txt
 export const faqItems = [
   {
-    question: "What is NexaReach?",
+    question: "What is GotYourSocials?",
     answer:
-      "NexaReach is an AI-powered omnichannel marketing platform designed to bring lead intelligence, email marketing, WhatsApp communication, social publishing, workflow automation, and analytics into one connected workspace.",
+      "GotYourSocials is a unified marketing workspace designed around 'Marketing Without Multitasking' — bringing email verification, email campaigns, Meta WhatsApp Cloud API, Facebook & Instagram publishing, contact enrichment, and analytics into one place.",
   },
   {
-    question: "Who is NexaReach for?",
+    question: "Who is GotYourSocials for?",
     answer:
-      "NexaReach is designed for startups, marketing teams, agencies, SaaS businesses, sales teams, and organizations looking to simplify their marketing operations without switching between dozens of separate tools.",
+      "GotYourSocials is built for growing businesses, agencies, founders, D2C brands, and marketing teams who want to run WhatsApp, Social, and Email from a single workspace without tool sprawl.",
   },
   {
     question: "Can I verify emails in bulk?",
@@ -462,37 +462,37 @@ export const faqItems = [
   {
     question: "Does email verification guarantee successful delivery?",
     answer:
-      "Email verification identifies known address and domain risks, filter disposables, and protects sending reputation. However, no verification system can guarantee external mailbox availability or recipient server acceptance.",
+      "Email verification identifies known address and domain risks, filters disposables, and protects sending reputation. However, no verification system can guarantee external mailbox availability or recipient server acceptance.",
   },
   {
     question: "Can I automate email follow-ups?",
     answer:
-      "Yes. NexaReach's visual automation capabilities support multi-step sequences, scheduled follow-ups, and condition-based triggers based on recipient engagement events.",
+      "Yes. GotYourSocials supports scheduled email campaigns, reusable templates, verified custom domains (SPF/DKIM/DMARC), and automated bounce/suppression protection.",
   },
   {
-    question: "Does NexaReach support WhatsApp Business?",
+    question: "Does GotYourSocials support WhatsApp Business?",
     answer:
-      "The WhatsApp module is built around Meta's official WhatsApp Business Platform. Availability depends on supported integration access, account eligibility, approved Meta templates, and applicable messaging rules.",
+      "Yes. The WhatsApp module connects directly with Meta's official WhatsApp Business Cloud API so each workspace can connect its own WABA number, sync & validate Meta templates, and send live broadcasts.",
   },
   {
     question: "Can I manage multiple social media platforms?",
     answer:
-      "Yes. NexaReach's social publishing engine includes supported integrations for Instagram, Facebook, LinkedIn, and X, allowing you to schedule, preview, and coordinate publishing from a single visual calendar.",
+      "Yes. GotYourSocials supports live multi-tenant OAuth publishing to Facebook Pages and Instagram Business accounts with media CDN hosting and a visual calendar. LinkedIn and X (Twitter) support is marked Coming Soon.",
   },
   {
-    question: "How do the AI Marketing Agents work?",
+    question: "How does Contact & Domain Enrichment work?",
     answer:
-      "NexaReach includes specialized AI agents for Email, WhatsApp, Lead Qualification, Follow-ups, Social Content, and Campaign Strategy. They turn marketing goals into draft plans, generate tailored content, and recommend actions while keeping your team in control.",
+      "GotYourSocials enriches contact records with corporate domain MX verification, website metadata extraction, E.164 phone country normalization, and optional email deliverability re-verification.",
   },
   {
-    question: "Is NexaReach suitable for agencies?",
+    question: "Is GotYourSocials suitable for agencies?",
     answer:
-      "Yes. Agencies can centralize client campaign operations, manage multi-channel content scheduling, run bulk verification, and view consolidated reporting from organized workspaces.",
+      "Yes. Each workspace keeps its own isolated contacts, connected Meta accounts, encrypted OAuth tokens, campaigns, and exportable CSV audit reports.",
   },
   {
-    question: "How does NexaReach handle unsubscribes and privacy?",
+    question: "How does GotYourSocials handle unsubscribes and privacy?",
     answer:
-      "The platform maintains automated unsubscribe and suppression lists to ensure future sends respect recipient consent. NexaReach is designed around privacy-conscious data handling, secure permissions, and compliant sending standards.",
+      "The platform enforces workspace-scoped suppression lists, one-click unsubscribe links, and channel-level opt-in consent tracking for Email and WhatsApp.",
   },
 ];
 
@@ -532,14 +532,14 @@ export const blogArticles = [
 
 // Ecosystem Channels & Supported Integrations
 export const integrationCategories = [
-  { name: "WhatsApp Business", category: "Official Meta Cloud API", color: "#25D366" },
-  { name: "Google Workspace", category: "Email & Contact Sync", color: "#EA4335" },
-  { name: "Microsoft 365", category: "Outlook & Exchange", color: "#0078D4" },
-  { name: "Instagram Direct", category: "Meta Messaging API", color: "#E4405F" },
-  { name: "LinkedIn Pages", category: "B2B Social Publishing", color: "#0A66C2" },
-  { name: "X / Twitter", category: "Social Broadcast API", color: "#111827" },
-  { name: "Facebook Pages", category: "Social Engagement", color: "#1877F2" },
-  { name: "Webhooks & REST", category: "Custom CRM & Automations", color: "#7545FF" },
+  { name: "WhatsApp Business", category: "Official Meta Cloud API", logo: "/logos/whatsapp.svg", status: "Live" },
+  { name: "Facebook Pages", category: "Social Page Publishing", logo: "/logos/facebook.svg", status: "Live" },
+  { name: "Instagram Business", category: "Feed & Media Publishing", logo: "/logos/instagram.svg", status: "Live" },
+  { name: "Meta OAuth 2.0", category: "Encrypted Workspace Auth", logo: "/logos/meta.svg", status: "Live" },
+  { name: "Resend Pipeline", category: "Transactional & Campaigns", logo: "/logos/resend.svg", status: "Live" },
+  { name: "Cloudinary CDN", category: "Social & Media Hosting", logo: "/logos/cloudinary.svg", status: "Live" },
+  { name: "LinkedIn Pages", category: "B2B Profile Updates", logo: "/logos/linkedin.svg", status: "Coming Soon" },
+  { name: "X (Twitter)", category: "Tweets & Threads API", logo: "/logos/x.svg", status: "Coming Soon" },
 ];
 
 // Customer Testimonials
@@ -551,7 +551,7 @@ export const testimonialsData = [
     avatar: "/images/avatar-1.jpg",
     metric: "99.4% Deliverability",
     quote:
-      "NexaReach replaced four disparate tools for our agency. List verification cut our bounce rate from 6.8% down to 0.4%, while the AI Email Agent drafts high-converting sequences in seconds.",
+      "GotYourSocials replaced four disparate tools for our agency. List verification cut our bounce rate from 6.8% down to 0.4%, while WhatsApp and Meta publishing run smoothly in one place.",
   },
   {
     author: "Marcus Alvarez",

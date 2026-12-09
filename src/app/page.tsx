@@ -8,7 +8,6 @@ import { Visibility } from "@/components/home/Visibility";
 import { GrowthStack } from "@/components/home/GrowthStack";
 import { CoreFeatures } from "@/components/home/CoreFeatures";
 import { PowerPack } from "@/components/home/PowerPack";
-import { HowItWorks } from "@/components/home/HowItWorks";
 import { Testimonials } from "@/components/home/Testimonials";
 import { Integrations } from "@/components/home/Integrations";
 import { Pricing } from "@/components/home/Pricing";
@@ -51,9 +50,6 @@ export default function Home() {
 
         {/* 10. Power Pack Capabilities (Dual-column Sticky Storytelling) */}
         <PowerPack />
-
-        {/* 11. How It Works (3 Connected Steps) */}
-        <HowItWorks />
 
         {/* 12. Testimonials & Customer Results Carousel */}
         <Testimonials />

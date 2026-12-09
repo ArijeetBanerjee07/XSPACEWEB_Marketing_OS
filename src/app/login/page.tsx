@@ -11,7 +11,7 @@ const marketingTestimonials: Testimonial[] = [
     avatarSrc: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     name: "Sarah Chen",
     handle: "@sarahgrowth",
-    text: "NexaReach reduced our cold outreach bounce rate to 0.4% and streamlined our bulk email verification completely.",
+    text: "GotYourSocials reduced our cold outreach bounce rate to 0.4% and streamlined our bulk email verification completely.",
   },
   {
     avatarSrc: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
@@ -82,33 +82,27 @@ export default function LoginPage() {
           href="/"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-background/80 hover:bg-foreground/10 border border-border backdrop-blur-md text-xs font-medium text-foreground/80 hover:text-foreground transition-all shadow-xs"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-blue-600" />
-          <span>Back to <span className="text-blue-600 font-bold">NexaReach</span></span>
+          <ArrowLeft className="w-3.5 h-3.5 text-[#DB2777]" />
+          <span>Back to <span className="text-[#061124] font-bold">GotYourSocials</span></span>
         </Link>
       </div>
 
       <SignInPage
         title={
           <div className="space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2.5 mb-1 group">
-              <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-base shadow-md shadow-blue-600/30 group-hover:scale-105 transition-transform">
-                <svg className="w-4.5 h-4.5 text-white" viewBox="0 0 24 24" fill="currentColor">
-                  <g transform="rotate(-35 12 12)">
-                    <rect x="5" y="5" width="5.5" height="14" rx="2.75" />
-                    <rect x="13.5" y="5" width="5.5" height="14" rx="2.75" />
-                  </g>
-                </svg>
-              </div>
-              <span className="font-bold text-2xl tracking-tight text-blue-600">
-                NexaReach
-              </span>
+            <Link href="/" className="inline-flex items-center mb-1">
+              <img
+                src="/brand/logo-primary.png"
+                alt="GotYourSocials"
+                className="h-9 w-auto object-contain"
+              />
             </Link>
             <div className="font-bold tracking-tight text-foreground text-3xl md:text-4xl">
-              Sign in to <span className="text-blue-600 dark:text-blue-400">NexaReach</span>
+              Sign in to <span className="text-gradient">GotYourSocials</span>
             </div>
           </div>
         }
-        description="Access your marketing OS, lead intelligence, and verification engine."
+        description="Marketing Without Multitasking — WhatsApp Cloud API, Meta Social &amp; Email."
         heroImageSrc="/images/login-waves.jpg"
         testimonials={[]}
         onSignIn={handleSignIn}

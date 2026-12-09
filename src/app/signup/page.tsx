@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import PatternWaves from "@/components/ui/PatternWaves";
 
 const GoogleIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 48 48">
@@ -15,7 +16,7 @@ const GoogleIcon = () => (
 );
 
 const GlassInputWrapper = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-colors focus-within:border-blue-500/70 focus-within:bg-blue-500/10">
+  <div className="rounded-2xl border border-slate-200/90 bg-slate-50/75 transition-all focus-within:border-[#EC4899]/60 focus-within:bg-white focus-within:ring-4 focus-within:ring-[#EC4899]/10">
     {children}
   </div>
 );
@@ -66,8 +67,8 @@ export default function SignupPage() {
           href="/"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-background/80 hover:bg-foreground/10 border border-border backdrop-blur-md text-xs font-medium text-foreground/80 hover:text-foreground transition-all shadow-xs"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-blue-600" />
-          <span>Back to <span className="text-blue-600 font-bold">NexaReach</span></span>
+          <ArrowLeft className="w-3.5 h-3.5 text-[#DB2777]" />
+          <span>Back to <span className="text-[#061124] font-bold">GotYourSocials</span></span>
         </Link>
       </div>
 
@@ -78,24 +79,18 @@ export default function SignupPage() {
             <div className="flex flex-col gap-6">
               {/* Branding and Title */}
               <div className="space-y-3">
-                <Link href="/" className="inline-flex items-center gap-2.5 mb-1 group">
-                  <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-base shadow-md shadow-blue-600/30 group-hover:scale-105 transition-transform">
-                    <svg className="w-4.5 h-4.5 text-white" viewBox="0 0 24 24" fill="currentColor">
-                      <g transform="rotate(-35 12 12)">
-                        <rect x="5" y="5" width="5.5" height="14" rx="2.75" />
-                        <rect x="13.5" y="5" width="5.5" height="14" rx="2.75" />
-                      </g>
-                    </svg>
-                  </div>
-                  <span className="font-bold text-2xl tracking-tight text-blue-600">
-                    NexaReach
-                  </span>
+                <Link href="/" className="inline-flex items-center mb-1">
+                  <img
+                    src="/brand/logo-primary.png"
+                    alt="GotYourSocials"
+                    className="h-9 w-auto object-contain"
+                  />
                 </Link>
                 <div className="font-bold tracking-tight text-foreground text-3xl md:text-4xl">
-                  Create your <span className="text-blue-600 dark:text-blue-400">Account</span>
+                  Create your <span className="text-gradient">Account</span>
                 </div>
                 <p className="text-muted-foreground text-sm">
-                  Start scaling your campaigns with lead intelligence and verified reach.
+                  Marketing Without Multitasking — WhatsApp Cloud API, Meta Social &amp; Email.
                 </p>
               </div>
 
@@ -152,7 +147,7 @@ export default function SignupPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-2xl bg-blue-600 hover:bg-blue-700 py-4 font-semibold text-white shadow-lg shadow-blue-600/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="group w-full rounded-2xl bg-[#061124] hover:bg-[#0D1F3C] active:scale-[0.99] py-4 font-semibold text-white shadow-lg shadow-[#061124]/20 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {loading ? (
                     <>
@@ -160,30 +155,35 @@ export default function SignupPage() {
                       <span>Creating Account...</span>
                     </>
                   ) : (
-                    "Create Account"
+                    <>
+                      <span>Create Account</span>
+                      <ArrowRight className="w-4 h-4 text-[#FB923C] group-hover:translate-x-0.5 transition-transform" />
+                    </>
                   )}
                 </button>
               </form>
 
               <div className="relative flex items-center justify-center">
-                <span className="w-full border-t border-border"></span>
-                <span className="px-4 text-sm text-muted-foreground bg-background absolute">Or continue with</span>
+                <span className="w-full border-t border-slate-200/80"></span>
+                <span className="px-4 text-xs font-medium uppercase tracking-wider text-slate-400 bg-background absolute">
+                  Or continue with
+                </span>
               </div>
 
               <button
                 type="button"
                 onClick={handleGoogleSignUp}
-                className="w-full flex items-center justify-center gap-3 border border-border rounded-2xl py-4 hover:bg-secondary transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-3 border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-2xl py-3.5 font-medium text-[#061124] shadow-2xs transition-all cursor-pointer"
               >
                 <GoogleIcon />
                 Continue with Google
               </button>
 
-              <p className="text-center text-sm text-muted-foreground">
+              <p className="text-center text-sm text-slate-500">
                 Already have an account?{" "}
                 <Link
                   href="/login"
-                  className="text-blue-600 dark:text-blue-400 hover:underline transition-colors font-semibold"
+                  className="text-[#DB2777] hover:text-[#F97316] hover:underline transition-colors font-semibold"
                 >
                   Sign In
                 </Link>
@@ -192,12 +192,33 @@ export default function SignupPage() {
           </div>
         </section>
 
-        {/* Right column: high-resolution 3D wave wallpaper */}
+        {/* Right column: interactive WebGL PatternWaves panel */}
         <section className="hidden md:block flex-1 relative p-4">
-          <div
-            className="animate-slide-right animate-delay-300 absolute inset-4 rounded-3xl bg-cover bg-center shadow-2xl border border-white/10 overflow-hidden"
-            style={{ backgroundImage: `url('/images/auth-waves.jpg')` }}
-          />
+          <div className="absolute inset-4 rounded-3xl bg-[#061124] shadow-2xl border border-slate-800/80 overflow-hidden">
+            <PatternWaves
+              preset="silk"
+              color="#FB7185"
+              backgroundColor="#061124"
+              fade="edges"
+              fadeSize={0.55}
+              interactive
+              cursorSize={65}
+              cursorStrength={0.75}
+              className="w-full h-full"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-[#061124] via-[#061124]/60 to-transparent">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-[11px] font-semibold text-white/90 mb-3">
+                <img src="/brand/logo-mark-white.png" alt="" className="w-3.5 h-3.5 object-contain" aria-hidden />
+                <span>GotYourSocials Workspace</span>
+              </div>
+              <p className="text-xl font-bold text-white tracking-tight">
+                Marketing Without Multitasking.
+              </p>
+              <p className="text-xs text-slate-300/85 mt-1 max-w-sm">
+                WhatsApp Cloud API broadcasts, Meta social publishing, Reoon email hygiene, and live analytics in one place.
+              </p>
+            </div>
+          </div>
         </section>
       </div>
     </div>

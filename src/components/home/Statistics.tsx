@@ -8,12 +8,11 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 export function Statistics() {
   return (
     <section className="relative py-12 md:py-20 bg-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <ScrollReveal>
-          {/* Sleek Dark Obsidian / Titanium Credibility Card */}
-          <div className="relative rounded-3xl overflow-hidden bg-slate-950 border border-slate-800/90 p-8 sm:p-12 shadow-2xl">
-            {/* Subtle radial ambient lighting */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-48 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+          {/* Deep Navy GotYourSocials Credibility Card */}
+          <div className="relative rounded-3xl overflow-hidden bg-[#061124] border border-slate-800/90 p-8 sm:p-12 shadow-2xl">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-40 bg-gradient-to-r from-[#EC4899]/10 to-[#F97316]/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#1E293B0F_1px,transparent_1px),linear-gradient(to_bottom,#1E293B0F_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none opacity-50" />
 
             {/* 4 Counter Columns */}

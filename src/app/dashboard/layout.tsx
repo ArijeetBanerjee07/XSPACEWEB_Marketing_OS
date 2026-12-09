@@ -4,8 +4,8 @@ import { DashboardLayoutClient } from "@/components/dashboard/dashboard-layout-c
 
 
 export const metadata = {
-  title: "Dashboard | NexaReach Marketing OS",
-  description: "Enterprise marketing management and verification platform",
+  title: "Dashboard | GotYourSocials",
+  description: "Marketing Without Multitasking — WhatsApp Cloud API, Meta Social Publishing, Email Verification & Analytics",
 };
 
 export default async function DashboardLayout({

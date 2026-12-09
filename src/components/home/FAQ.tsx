@@ -15,8 +15,8 @@ export function FAQ() {
   };
 
   return (
-    <section id="faqs" className="relative py-28 md:py-36 bg-[#F8FAFC] border-t border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <section id="faqs" className="relative py-24 md:py-32 bg-[#F8FAFC] border-t border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Title & Contact CTA */}
           <ScrollReveal direction="left" className="lg:col-span-5 text-left">
@@ -24,13 +24,13 @@ export function FAQ() {
               FREQUENTLY ASKED QUESTIONS
             </GradientBadge>
 
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#061124] tracking-tight leading-tight mb-4">
               Got Questions?
             </h2>
 
             <p className="text-slate-600 text-base leading-relaxed mb-8">
-              Everything you need to know about using NexaReach, from email verification and
-              WhatsApp integration to automated workflows and AI marketing agents.
+              Everything you need to know about using GotYourSocials, from email verification and
+              WhatsApp Cloud API to Meta social publishing and enrichment.
             </p>
 
             <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm text-left">

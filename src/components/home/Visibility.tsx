@@ -14,8 +14,8 @@ export function Visibility() {
   ];
 
   return (
-    <section id="deliverability" className="relative py-28 md:py-36 bg-[#FFFFFF] border-t border-slate-200/80 overflow-hidden">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <section id="deliverability" className="relative py-24 md:py-32 bg-[#FFFFFF] border-t border-slate-200/80 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Column */}
           <ScrollReveal direction="left" className="lg:col-span-5 text-left">
@@ -23,14 +23,14 @@ export function Visibility() {
               BUILT FOR RESPONSIBLE SENDING
             </GradientBadge>
 
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12] mb-6">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#061124] tracking-tight leading-[1.12] mb-6">
               Cleaner Lists. <br />
               <span className="text-gradient-brand">Healthier Campaigns.</span>
             </h2>
 
             <p className="text-slate-600 text-base leading-relaxed mb-8">
               Poor-quality email data can increase bounces, waste resources, and damage sending reputation.
-              NexaReach helps you assess email quality and sending infrastructure before launching campaigns,
+              GotYourSocials helps you assess email quality and sending infrastructure before launching campaigns,
               giving teams the visibility needed to build sustainable outreach programs.
             </p>
 
@@ -70,14 +70,14 @@ export function Visibility() {
                 <div>
                   <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
                     <div>
-                      <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block">
+                      <span className="text-[10px] font-bold text-[#DB2777] uppercase tracking-wider block">
                         CSV Batch Verification
                       </span>
-                      <h4 className="font-bold text-sm text-slate-900">
+                      <h4 className="font-bold text-sm text-[#061124]">
                         Real-time Mailbox Risk Scoring
                       </h4>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-50 text-[#DB2777] border border-pink-200">
                       99.4% Accurate
                     </span>
                   </div>
@@ -102,13 +102,12 @@ export function Visibility() {
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span
-                            className={`px-2 py-0.5 rounded-md font-bold text-[10px] flex items-center gap-1 ${
-                              row.type === "success"
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : row.type === "warning"
+                            className={`px-2 py-0.5 rounded-md font-bold text-[10px] flex items-center gap-1 ${row.type === "success"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : row.type === "warning"
                                 ? "bg-amber-50 text-amber-700 border border-amber-200"
                                 : "bg-rose-50 text-rose-700 border border-rose-200"
-                            }`}
+                              }`}
                           >
                             {row.type === "success" && <CheckCircle2 className="w-2.5 h-2.5" />}
                             {row.type === "warning" && <AlertTriangle className="w-2.5 h-2.5" />}
@@ -131,8 +130,8 @@ export function Visibility() {
               <div className="sm:col-span-5 flex flex-col gap-4">
                 <div className="rounded-3xl bg-white border border-slate-200 p-5 shadow-md text-left">
                   <div className="flex items-center gap-2 mb-3">
-                    <ShieldCheck className="w-4 h-4 text-blue-600" />
-                    <h5 className="font-bold text-xs text-slate-900">Infrastructure Health</h5>
+                    <ShieldCheck className="w-4 h-4 text-[#F97316]" />
+                    <h5 className="font-bold text-xs text-[#061124]">Infrastructure Health</h5>
                   </div>
                   <div className="space-y-2">
                     {deliverabilityChecks.slice(0, 4).map((chk) => (
@@ -144,8 +143,8 @@ export function Visibility() {
                   </div>
                 </div>
 
-                {/* Refined Obsidian Reputation Card */}
-                <div className="rounded-3xl bg-slate-950 border border-slate-800 text-white p-5 shadow-lg text-left">
+                {/* Refined Deep Navy Reputation Card */}
+                <div className="rounded-3xl bg-[#061124] border border-slate-800 text-white p-5 shadow-lg text-left">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">
                     Reputation Score
                   </span>

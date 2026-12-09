@@ -17,17 +17,17 @@ export function GradientBadge({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300",
+        "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-colors duration-200",
         variant === "light" &&
-          "bg-slate-100/90 border border-slate-200 text-slate-800 hover:bg-slate-200/80 shadow-xs",
+          "bg-slate-100/90 border border-slate-200/90 text-[#061124] shadow-2xs",
         variant === "blue" &&
-          "bg-blue-500/10 border border-blue-500/25 text-blue-600 hover:bg-blue-500/15",
+          "bg-pink-50/80 border border-pink-200/70 text-[#DB2777]",
         variant === "dark" &&
-          "bg-slate-900 border border-slate-800 text-white shadow-xs",
+          "bg-[#061124] border border-slate-800 text-white shadow-2xs",
         className
       )}
     >
-      {icon && <span className="text-blue-600">{icon}</span>}
+      {icon && <span className="text-[#F97316]">{icon}</span>}
       <span>{children}</span>
     </div>
   );

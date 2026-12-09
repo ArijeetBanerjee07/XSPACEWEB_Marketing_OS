@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
+import PatternWaves from '@/components/ui/PatternWaves';
 
 // --- HELPER COMPONENTS (ICONS) ---
 
@@ -40,7 +41,7 @@ export interface SignInPageProps {
 // --- SUB-COMPONENTS ---
 
 const GlassInputWrapper = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-colors focus-within:border-blue-500/70 focus-within:bg-blue-500/10">
+  <div className="rounded-2xl border border-slate-200/90 bg-slate-50/75 transition-all focus-within:border-[#EC4899]/60 focus-within:bg-white focus-within:ring-4 focus-within:ring-[#EC4899]/10">
     {children}
   </div>
 );
@@ -111,40 +112,65 @@ export const SignInPage: React.FC<SignInPageProps> = ({
 
               <div className="animate-element animate-delay-500 flex items-center justify-between text-sm">
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" name="rememberMe" className="h-4 w-4 rounded border-border text-blue-600 focus:ring-blue-600 accent-blue-600" />
+                  <input type="checkbox" name="rememberMe" className="h-4 w-4 rounded border-slate-300 text-[#DB2777] focus:ring-[#DB2777] accent-[#DB2777]" />
                   <span className="text-foreground/90">Keep me signed in</span>
                 </label>
-                <a href="#" onClick={(e) => { e.preventDefault(); onResetPassword?.(); }} className="hover:underline text-blue-600 dark:text-blue-400 transition-colors font-medium">Reset password</a>
+                <a href="#" onClick={(e) => { e.preventDefault(); onResetPassword?.(); }} className="hover:underline text-[#DB2777] hover:text-[#F97316] transition-colors font-medium">Reset password</a>
               </div>
 
-              <button type="submit" disabled={loading} className="animate-element animate-delay-600 w-full rounded-2xl bg-blue-600 hover:bg-blue-700 py-4 font-semibold text-white shadow-lg shadow-blue-600/25 transition-all cursor-pointer disabled:opacity-50">
-                {loading ? "Signing in..." : "Sign In"}
+              <button type="submit" disabled={loading} className="animate-element animate-delay-600 group w-full rounded-2xl bg-[#061124] hover:bg-[#0D1F3C] active:scale-[0.99] py-4 font-semibold text-white shadow-lg shadow-[#061124]/20 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50">
+                <span>{loading ? "Signing in..." : "Sign In"}</span>
+                {!loading && <ArrowRight className="w-4 h-4 text-[#FB923C] group-hover:translate-x-0.5 transition-transform" />}
               </button>
             </form>
 
             <div className="animate-element animate-delay-700 relative flex items-center justify-center">
-              <span className="w-full border-t border-border"></span>
-              <span className="px-4 text-sm text-muted-foreground bg-background absolute">Or continue with</span>
+              <span className="w-full border-t border-slate-200/80"></span>
+              <span className="px-4 text-xs font-medium uppercase tracking-wider text-slate-400 bg-background absolute">Or continue with</span>
             </div>
 
-            <button type="button" onClick={onGoogleSignIn} className="animate-element animate-delay-800 w-full flex items-center justify-center gap-3 border border-border rounded-2xl py-4 hover:bg-secondary transition-colors cursor-pointer">
+            <button type="button" onClick={onGoogleSignIn} className="animate-element animate-delay-800 w-full flex items-center justify-center gap-3 border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-2xl py-3.5 font-medium text-[#061124] shadow-2xs transition-all cursor-pointer">
                 <GoogleIcon />
                 Continue with Google
             </button>
 
-            <p className="animate-element animate-delay-900 text-center text-sm text-muted-foreground">
-              New to our platform? <a href="#" onClick={(e) => { e.preventDefault(); onCreateAccount?.(); }} className="text-blue-600 dark:text-blue-400 hover:underline transition-colors font-semibold">Create Account</a>
+            <p className="animate-element animate-delay-900 text-center text-sm text-slate-500">
+              New to our platform? <a href="#" onClick={(e) => { e.preventDefault(); onCreateAccount?.(); }} className="text-[#DB2777] hover:text-[#F97316] hover:underline transition-colors font-semibold">Create Account</a>
             </p>
           </div>
         </div>
       </section>
 
-      {/* Right column: hero image + testimonials */}
+      {/* Right column: interactive WebGL PatternWaves panel */}
       {heroImageSrc && (
         <section className="hidden md:block flex-1 relative p-4">
-          <div className="animate-slide-right animate-delay-300 absolute inset-4 rounded-3xl bg-cover bg-center shadow-2xl border border-white/10 overflow-hidden" style={{ backgroundImage: `url(${heroImageSrc})` }}>
-            {testimonials.length > 0 && (
-              <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <div className="absolute inset-4 rounded-3xl bg-[#061124] shadow-2xl border border-slate-800/80 overflow-hidden">
+            <PatternWaves
+              preset="silk"
+              color="#FB7185"
+              backgroundColor="#061124"
+              fade="edges"
+              fadeSize={0.55}
+              interactive
+              cursorSize={65}
+              cursorStrength={0.75}
+              className="w-full h-full"
+            />
+            {testimonials.length > 0 ? (
+              <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+            ) : (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-[#061124] via-[#061124]/60 to-transparent">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-[11px] font-semibold text-white/90 mb-3">
+                  <img src="/brand/logo-mark-white.png" alt="" className="w-3.5 h-3.5 object-contain" aria-hidden />
+                  <span>GotYourSocials Workspace</span>
+                </div>
+                <p className="text-xl font-bold text-white tracking-tight">
+                  Marketing Without Multitasking.
+                </p>
+                <p className="text-xs text-slate-300/85 mt-1 max-w-sm">
+                  WhatsApp Cloud API broadcasts, Meta social publishing, Reoon email hygiene, and live analytics in one place.
+                </p>
+              </div>
             )}
           </div>
           {testimonials.length > 0 && (

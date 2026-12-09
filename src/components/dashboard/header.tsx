@@ -33,12 +33,12 @@ export function Header({
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-800 tracking-tight">
-            {workspace?.name || "NexaReach Core Workspace"}
+          <span className="text-xs font-semibold text-[#061124] tracking-tight">
+            {workspace?.name || "GotYourSocials Workspace"}
           </span>
           <span className="hidden sm:inline-block text-slate-300">•</span>
           <span className="hidden sm:inline-block text-xs text-slate-500 font-medium">
-            Marketing OS
+            GotYourSocials
           </span>
         </div>
       </div>
@@ -61,7 +61,7 @@ export function Header({
 
         {/* User Avatar */}
         <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-          <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-xs font-semibold text-white shadow-xs">
+          <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-[#DB2777] to-[#F97316] flex items-center justify-center text-xs font-semibold text-white shadow-xs">
             {(user?.name || user?.email || "U").charAt(0).toUpperCase()}
           </div>
           <div className="hidden lg:flex flex-col text-left">
@@ -69,7 +69,7 @@ export function Header({
               {user?.name || "User"}
             </span>
             <span className="text-[10px] text-slate-500 leading-tight truncate max-w-[120px]">
-              {user?.email || "user@nexareach.com"}
+              {user?.email || "user@gotyoursocials.com"}
             </span>
           </div>
         </div>

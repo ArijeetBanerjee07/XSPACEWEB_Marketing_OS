@@ -1,289 +1,252 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "motion/react";
+import Link from "next/link";
 import {
-  Mail,
-  MessageSquare,
-  Building,
-  User,
   CheckCircle2,
-  Send,
-  HelpCircle,
-  Briefcase,
-  Headphones,
-  Handshake,
+  ArrowRight,
   Clock,
   Sparkles,
+  ShieldCheck,
+  Send,
 } from "lucide-react";
+import { GradientBadge } from "@/components/ui/GradientBadge";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+
+const onboardingChecklist = [
+  {
+    step: "01",
+    title: "Connect Meta WhatsApp Cloud API",
+    detail: "Authorize your own WABA phone number, sync Meta-approved templates, and test live sends in minutes.",
+    logo: "/logos/whatsapp.svg",
+    href: "/dashboard/whatsapp",
+  },
+  {
+    step: "02",
+    title: "Authorize Facebook Pages & Instagram",
+    detail: "Use multi-tenant Meta OAuth 2.0 to schedule and publish posts with Cloudinary CDN image hosting.",
+    logo: "/logos/instagram.svg",
+    href: "/dashboard/social/accounts",
+  },
+  {
+    step: "03",
+    title: "Verify Domains, Contacts & Analytics",
+    detail: "Run Reoon email hygiene, domain MX enrichment, and export 5 workspace CSV audit reports.",
+    logo: "/logos/resend.svg",
+    href: "/dashboard/analytics",
+  },
+];
 
 export function Contact() {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     company: "",
-    subject: "General Inquiries",
-    message: "",
+    channelFocus: "WhatsApp Cloud API + Social Publishing",
+    notes: "",
   });
   const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
-      setSubmitted(true);
-    }, 800);
+    setSubmitted(true);
   };
 
-  const contactOptions = [
-    {
-      title: "General Inquiries",
-      description: "Questions about NexaReach and the platform architecture.",
-      icon: HelpCircle,
-      badge: "General",
-    },
-    {
-      title: "Sales & Product Discussions",
-      description: "Explore tailored solutions for your marketing operations.",
-      icon: Briefcase,
-      badge: "Sales",
-    },
-    {
-      title: "Technical Support",
-      description: "Assistance with product features and account questions.",
-      icon: Headphones,
-      badge: "Support",
-    },
-    {
-      title: "Partnerships",
-      description: "Discuss collaboration, ecosystem, and integration opportunities.",
-      icon: Handshake,
-      badge: "Partners",
-    },
-  ];
-
   return (
-    <section id="contact" className="relative py-28 md:py-36 bg-[#F8FAFC] border-t border-slate-200/80 overflow-hidden">
-      {/* Background Accent Gradients */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-gradient-to-r from-blue-100/50 via-indigo-100/40 to-slate-100/40 rounded-full blur-3xl pointer-events-none -z-10" />
-
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Section Header */}
-        <ScrollReveal className="max-w-3xl mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-blue-700 text-xs font-semibold uppercase tracking-wider mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Contact NexaReach</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-[1.15]">
-            Let&apos;s Build Better Marketing Together.
+    <section id="contact" className="relative py-24 md:py-32 bg-[#F8FAFC] border-t border-slate-200/80 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <ScrollReveal className="max-w-3xl mb-14">
+          <GradientBadge variant="light" icon={<Sparkles className="w-3.5 h-3.5" />} className="mb-4">
+            GUIDED WORKSPACE SETUP
+          </GradientBadge>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#061124] leading-[1.12]">
+            Go Live Without{" "}
+            <span className="text-gradient-brand">Setup Guesswork.</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-            Have a question about NexaReach, interested in exploring the platform, or want to discuss your business requirements? We&apos;d love to hear from you.
+            Follow our built-in 3-step launch checklist inside GotYourSocials, or request a guided onboarding call for Meta App review, WABA setup, and team migration.
           </p>
         </ScrollReveal>
 
-        {/* 2-Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Column: Contact Channels & Meta Info */}
-          <ScrollReveal direction="left" className="lg:col-span-5 flex flex-col gap-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-              {contactOptions.map((opt, i) => {
-                const Icon = opt.icon;
-                return (
-                  <div
-                    key={opt.title}
-                    className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md transition-all group"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800 group-hover:bg-slate-950 group-hover:text-white transition-colors">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                        {opt.badge}
-                      </span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Real Workspace Launch Checklist with Spotlight Cards */}
+          <ScrollReveal direction="left" className="lg:col-span-6 space-y-4">
+            {onboardingChecklist.map((item) => (
+              <SpotlightCard
+                key={item.step}
+                spotlightColor="rgba(236, 72, 153, 0.08)"
+                borderGlow="rgba(249, 115, 22, 0.30)"
+                className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-slate-300 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-2 shrink-0">
+                      <img src={item.logo} alt={item.title} className="w-full h-full object-contain" />
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 mb-1">{opt.title}</h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                      {opt.description}
-                    </p>
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-[#061124]">
+                          Step {item.step}
+                        </span>
+                      </div>
+                      <h3 className="text-sm sm:text-base font-bold text-[#061124]">{item.title}</h3>
+                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">{item.detail}</p>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
 
-            {/* Quick response stats */}
-            <div className="p-5 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+                  <Link
+                    href={item.href}
+                    className="shrink-0 p-2 rounded-lg text-slate-400 hover:text-[#DB2777] hover:bg-pink-50 transition-colors"
+                    title="Open module"
+                  >
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </SpotlightCard>
+            ))}
+
+            <div className="p-5 rounded-2xl bg-[#061124] text-white flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-blue-400">
+                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#FB923C]">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 font-medium">Average Response Time</div>
-                  <div className="text-sm font-bold text-white">Under 2 hours during business days</div>
+                  <div className="text-xs text-slate-300 font-medium">Meta &amp; DNS Onboarding Support</div>
+                  <div className="text-sm font-bold text-white">Guided walkthroughs included</div>
                 </div>
               </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <Link
+                href="/signup"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white text-[#061124] hover:bg-slate-100 transition-colors"
+              >
+                <span>Start Now</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#DB2777]" />
+              </Link>
             </div>
           </ScrollReveal>
 
-          {/* Right Column: Interactive Form */}
-          <ScrollReveal direction="right" className="lg:col-span-7">
-            <div className="p-7 sm:p-10 rounded-3xl bg-white border border-slate-200 shadow-[0_10px_40px_rgba(0,0,0,0.04)] relative">
-              <div className="mb-8">
-                <h3 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Tell Us What You&apos;re Looking For.
+          {/* Right Column: Interactive Onboarding Request */}
+          <ScrollReveal direction="right" className="lg:col-span-6">
+            <SpotlightCard
+              spotlightColor="rgba(249, 115, 22, 0.06)"
+              borderGlow="rgba(236, 72, 153, 0.25)"
+              className="p-7 sm:p-9 rounded-3xl bg-white border border-slate-200 shadow-sm"
+            >
+              <div className="mb-6">
+                <h3 className="text-xl sm:text-2xl font-bold text-[#061124] tracking-tight">
+                  Request Guided Setup or Sandbox Access
                 </h3>
-                <p className="mt-1.5 text-sm text-slate-600">
-                  Fill in your details below and our product specialists will connect with you.
+                <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                  Tell us which channels your workspace needs first and our team will prepare your onboarding checklist.
                 </p>
               </div>
 
               {submitted ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="py-12 px-6 text-center flex flex-col items-center justify-center"
-                >
-                  <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-5">
-                    <CheckCircle2 className="w-8 h-8" />
+                <div className="py-10 px-4 text-center flex flex-col items-center justify-center space-y-3">
+                  <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                    <CheckCircle2 className="w-7 h-7" />
                   </div>
-                  <h4 className="text-xl font-bold text-slate-900 mb-2">Message Sent Successfully!</h4>
-                  <p className="text-sm text-slate-600 max-w-md mb-6">
-                    Thank you for contacting NexaReach. Your message has been received, and our team will get back to you shortly.
+                  <h4 className="text-lg font-bold text-[#061124]">Request Noted!</h4>
+                  <p className="text-xs sm:text-sm text-slate-600 max-w-md">
+                    We&apos;ve recorded your interest for <strong>{formData.channelFocus}</strong>. You can also jump right in by creating your workspace account now.
                   </p>
-                  <button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormData({
-                        fullName: "",
-                        email: "",
-                        company: "",
-                        subject: "General Inquiries",
-                        message: "",
-                      });
-                    }}
-                    className="px-5 py-2.5 rounded-full bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
-                  >
-                    Send Another Message
-                  </button>
-                </motion.div>
+                  <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
+                    <Link
+                      href="/signup"
+                      className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#061124] text-white hover:bg-[#0D1E3B]"
+                    >
+                      Create Workspace Account
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setSubmitted(false)}
+                      className="px-4 py-2.5 rounded-full text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Edit Request
+                    </button>
+                  </div>
+                </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    {/* Full Name */}
+                <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                        Full Name *
-                      </label>
-                      <div className="relative">
-                        <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
-                        <input
-                          type="text"
-                          required
-                          value={formData.fullName}
-                          onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                          placeholder="Sarah Jenkins"
-                          className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Work Email */}
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                        Work Email *
-                      </label>
-                      <div className="relative">
-                        <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
-                        <input
-                          type="email"
-                          required
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          placeholder="sarah@company.com"
-                          className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    {/* Company Name */}
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                        Company Name
-                      </label>
-                      <div className="relative">
-                        <Building className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={formData.company}
-                          onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                          placeholder="Acme Growth Inc."
-                          className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Subject */}
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                        Subject
-                      </label>
-                      <select
-                        value={formData.subject}
-                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-slate-900"
-                      >
-                        <option value="General Inquiries">General Inquiries</option>
-                        <option value="Sales and Product Discussions">Sales & Product Discussions</option>
-                        <option value="Technical Support">Technical Support</option>
-                        <option value="Partnerships">Partnerships</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Message */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                      Your Message *
-                    </label>
-                    <div className="relative">
-                      <MessageSquare className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
-                      <textarea
+                      <label className="block font-semibold text-slate-700 mb-1">Full Name</label>
+                      <input
+                        type="text"
                         required
-                        rows={4}
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        placeholder="Tell us about your campaign goals, current stack, and team requirements..."
-                        className="w-full pl-10 pr-4 py-3 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400 resize-none"
+                        value={formData.fullName}
+                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                        placeholder="Arijeet Banerjee"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[#061124] focus:outline-none focus:border-[#EC4899]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Work Email</label>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="name@company.com"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[#061124] focus:outline-none focus:border-[#EC4899]"
                       />
                     </div>
                   </div>
 
-                  {/* Submit Button */}
-                  <div className="pt-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Company / Brand</label>
+                      <input
+                        type="text"
+                        value={formData.company}
+                        onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                        placeholder="Your brand or agency"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[#061124] focus:outline-none focus:border-[#EC4899]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Primary Channels</label>
+                      <select
+                        value={formData.channelFocus}
+                        onChange={(e) => setFormData({ ...formData, channelFocus: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[#061124] focus:outline-none focus:border-[#EC4899]"
+                      >
+                        <option>WhatsApp Cloud API + Social Publishing</option>
+                        <option>Meta Facebook &amp; Instagram Scheduling</option>
+                        <option>Email Verification + Resend Domains</option>
+                        <option>Full Agency Multi-Workspace Setup</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Setup Notes (Optional)</label>
+                    <textarea
+                      rows={3}
+                      value={formData.notes}
+                      onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                      placeholder="e.g. Connecting our verified Facebook Business Manager and migrating 10k contacts..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[#061124] focus:outline-none focus:border-[#EC4899] resize-none"
+                    />
+                  </div>
+
+                  <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      Zero spam • No credit card required
+                    </span>
                     <button
                       type="submit"
-                      disabled={submitting}
-                      className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-70"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-[#DB2777] to-[#F97316] hover:opacity-95 text-white shadow-sm cursor-pointer"
                     >
-                      {submitting ? (
-                        <span>Sending message...</span>
-                      ) : (
-                        <>
-                          <span>Send Message</span>
-                          <Send className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                        </>
-                      )}
+                      <span>Request Onboarding</span>
+                      <Send className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </form>
               )}
-            </div>
+            </SpotlightCard>
           </ScrollReveal>
         </div>
       </div>

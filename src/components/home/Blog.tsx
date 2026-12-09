@@ -9,8 +9,8 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/ui/Scr
 
 export function Blog() {
   return (
-    <section id="blog" className="relative py-28 md:py-36 bg-white border-t border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <section id="blog" className="relative py-24 md:py-32 bg-white border-t border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Section Header */}
         <ScrollReveal className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
           <GradientBadge variant="light" icon={<Sparkles className="w-3.5 h-3.5" />} className="mb-4">

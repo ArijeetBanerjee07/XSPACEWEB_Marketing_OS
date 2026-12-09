@@ -31,26 +31,25 @@ export function PowerPack() {
   };
 
   return (
-    <section id="ai-agents" className="relative py-28 md:py-36 bg-[#F8FAFC] border-t border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Header from SECTION 6 of content.txt */}
-        <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-16 sm:mb-20">
+    <section id="ai-agents" className="relative py-24 md:py-32 bg-[#F8FAFC] border-t border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        {/* Header */}
+        <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 sm:mb-18">
           <div className="max-w-xl text-left">
             <GradientBadge variant="light" icon={<Sparkles className="w-3.5 h-3.5" />} className="mb-4">
-              AI THAT WORKS WITH YOUR TEAM
+              INTELLIGENT MARKETING ASSISTANTS
             </GradientBadge>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#061124] tracking-tight leading-tight">
               Meet Your New <br />
-              <span className="text-gradient-brand">AI Marketing Team.</span>
+              <span className="text-gradient-brand">Growth Workflows.</span>
             </h2>
           </div>
 
           <div className="max-w-md text-left lg:text-right">
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Great marketing requires creativity, consistency, and intelligent decisions.
-              NexaReach AI Agents assist with content generation, campaign planning, lead
-              qualification, and follow-up recommendations—helping teams spend more time on
-              strategy and customer relationships.
+              Great marketing requires consistency, clean audience hygiene, and fast execution.
+              GotYourSocials assists with template compliance, campaign planning, enrichment,
+              and multi-channel execution—keeping your team firmly in control.
             </p>
           </div>
         </ScrollReveal>
@@ -133,7 +132,7 @@ export function PowerPack() {
                   </div>
 
                   <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Ready &amp; Active
+                    <Check className="w-3.5 h-3.5 text-emerald-600" /> Ready &amp; Active
                   </span>
                 </div>
 

@@ -27,14 +27,14 @@ export function HowItWorks() {
   };
 
   return (
-    <section id="how-it-works" className="relative py-28 md:py-36 bg-white border-t border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Section Header from SECTION 4 of content.txt */}
-        <ScrollReveal className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+    <section id="how-it-works" className="relative py-24 md:py-32 bg-white border-t border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        {/* Section Header */}
+        <ScrollReveal className="text-center max-w-3xl mx-auto mb-14 sm:mb-18">
           <GradientBadge variant="light" icon={<Sparkles className="w-3.5 h-3.5" />} className="mb-4">
             FROM FIRST CONTACT TO LASTING CUSTOMER
           </GradientBadge>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4 leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-[#061124] tracking-tight mb-4 leading-tight">
             From Lead to Conversion. <br className="hidden sm:inline" />
             <span className="text-gradient-brand">One Connected Journey.</span>
           </h2>
@@ -79,7 +79,6 @@ export function HowItWorks() {
                   <span className="text-[11px] font-semibold text-slate-500">
                     {item.tag}
                   </span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 </div>
               </div>
             </StaggerItem>

@@ -46,14 +46,14 @@ export function CoreFeatures() {
   };
 
   return (
-    <section id="features" className="relative py-28 md:py-36 bg-[#FFFFFF] border-t border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Section Header from SECTION 3 of content.txt */}
-        <ScrollReveal className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+    <section id="features" className="relative py-24 md:py-32 bg-[#FFFFFF] border-t border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        {/* Section Header */}
+        <ScrollReveal className="text-center max-w-3xl mx-auto mb-14 sm:mb-18">
           <GradientBadge variant="light" icon={<Sparkles className="w-3.5 h-3.5" />} className="mb-4">
             EVERYTHING YOU NEED TO GROW
           </GradientBadge>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4 leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-[#061124] tracking-tight mb-4 leading-tight">
             Powerful Tools. <br className="hidden sm:inline" />
             <span className="text-gradient-brand">One Seamless Experience.</span>
           </h2>
