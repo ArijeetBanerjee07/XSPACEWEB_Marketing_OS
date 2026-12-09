@@ -2,11 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { navItems } from "@/data/site-content";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -40,15 +42,23 @@ export function Navbar() {
 
         {/* Desktop Navigation Links */}
         <div className="hidden md:flex items-center gap-1 bg-slate-100/80 px-2 py-1 rounded-full border border-slate-200/70">
-          {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#061124] hover:bg-white rounded-full transition-colors duration-150"
-            >
-              {item.label}
-            </a>
-          ))}
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={cn(
+                  "px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors duration-150",
+                  isActive
+                    ? "bg-white text-[#061124] shadow-2xs"
+                    : "text-slate-600 hover:text-[#061124] hover:bg-white"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Action Buttons & Mobile Menu Toggle */}
@@ -82,17 +92,25 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div className="pointer-events-auto fixed inset-x-4 top-20 p-5 rounded-2xl bg-white border border-slate-200 shadow-xl flex flex-col gap-3 md:hidden z-50">
           <div className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-[#061124] hover:bg-slate-100 rounded-xl transition-colors flex items-center justify-between"
-              >
-                <span>{item.label}</span>
-                <span className="text-slate-400 text-xs">→</span>
-              </a>
-            ))}
+            {navItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={cn(
+                    "px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors flex items-center justify-between",
+                    isActive
+                      ? "bg-slate-100 text-[#061124]"
+                      : "text-slate-700 hover:text-[#061124] hover:bg-slate-100"
+                  )}
+                >
+                  <span>{item.label}</span>
+                  <span className="text-slate-400 text-xs">→</span>
+                </Link>
+              );
+            })}
           </div>
           <div className="pt-3 border-t border-slate-200 flex flex-col gap-2">
             <Link

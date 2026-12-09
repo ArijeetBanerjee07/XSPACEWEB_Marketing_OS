@@ -40,12 +40,12 @@ export function FinalCTA() {
                 <span>Get Started with GotYourSocials</span>
                 <ArrowUpRight className="w-4 h-4 text-[#DB2777] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
-              <a
-                href="#contact"
+              <Link
+                href="/contact"
                 className="px-8 py-4 rounded-full text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
               >
                 <span>Contact Our Team</span>
-              </a>
+              </Link>
             </div>
 
             {/* Supporting Text from SECTION 10 */}

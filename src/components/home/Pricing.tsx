@@ -61,15 +61,26 @@ const featureComparisonMatrix = [
   },
 ];
 
-export function Pricing() {
+export function Pricing({
+  defaultShowComparison = false,
+  isPageTop = false,
+}: {
+  defaultShowComparison?: boolean;
+  isPageTop?: boolean;
+}) {
   const [isYearly, setIsYearly] = useState(false);
   const [activeVolumeIndex, setActiveVolumeIndex] = useState(1);
-  const [showComparison, setShowComparison] = useState(false);
+  const [showComparison, setShowComparison] = useState(defaultShowComparison);
 
   const recommendedPlanId = volumeTiers[activeVolumeIndex].planId;
 
   return (
-    <section id="pricing" className="relative py-24 md:py-32 bg-[#F8FAFC] text-[#061124] border-t border-slate-200/80 overflow-hidden">
+    <section
+      id="pricing"
+      className={`relative ${
+        isPageTop ? "pt-28 sm:pt-36 pb-20 md:pb-28" : "py-24 md:py-32 border-t border-slate-200/80"
+      } bg-[#F8FAFC] text-[#061124] overflow-hidden`}
+    >
       {/* Subtle warm radial background */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[360px] bg-radial-glow pointer-events-none" />
 
