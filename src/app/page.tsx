@@ -23,6 +23,9 @@ const WaveGoodbyeSection = dynamic(() =>
 const Testimonials = dynamic(() =>
   import("@/components/home/Testimonials").then((m) => m.Testimonials)
 );
+const AboutStorySection = dynamic(() =>
+  import("@/components/home/AboutStorySection").then((m) => m.AboutStorySection)
+);
 const Integrations = dynamic(() =>
   import("@/components/home/Integrations").then((m) => m.Integrations)
 );
@@ -79,6 +82,9 @@ export default function Home() {
 
         {/* About Us & Testimonials Bento featuring Dhruv Karmakar (Founder & CEO) */}
         <Testimonials />
+
+        {/* Cheerio-style Founder Insight & 5-Image Team Carousel */}
+        <AboutStorySection />
 
         {/* Integrations & Pricing & FAQ & Editorial */}
         <Integrations />
